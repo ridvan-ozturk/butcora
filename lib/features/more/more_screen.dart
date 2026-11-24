@@ -60,6 +60,12 @@ class MoreScreen extends StatelessWidget {
                 subtitle: 'Tasarruf simülatörü',
                 onTap: () => context.push('/what-if'),
               ),
+              _MenuItem(
+                icon: Icons.auto_graph_rounded,
+                title: 'Gelecekteki Sen',
+                subtitle: '1, 5 ve 10 yıllık projeksiyon',
+                onTap: () => context.push('/future'),
+              ),
             ],
           ),
           const SizedBox(height: 16),

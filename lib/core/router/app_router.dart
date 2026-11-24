@@ -6,6 +6,7 @@ import '../../features/accounts/accounts_screen.dart';
 import '../../features/budgets/budgets_screen.dart';
 import '../../features/categories/categories_screen.dart';
 import '../../features/cooling/cooling_screen.dart';
+import '../../features/future/future_screen.dart';
 import '../../features/goals/goals_screen.dart';
 import '../../features/home/home_screen.dart';
 import '../../features/more/more_screen.dart';
@@ -95,6 +96,12 @@ final _routes = <RouteBase>[
     GoRoute(
       path: '/cooling',
       builder: (_, _) => const CoolingScreen(),
+    ),
+    GoRoute(
+      path: '/future',
+      builder: (_, state) => FutureScreen(
+        extraMonthlySaving: state.extra is double ? state.extra! as double : 0,
+      ),
     ),
     GoRoute(
       path: '/what-if',
