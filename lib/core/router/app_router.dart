@@ -15,6 +15,7 @@ import '../../features/stats/stats_screen.dart';
 import '../../features/subscriptions/subscriptions_screen.dart';
 import '../../features/transactions/transaction_form_screen.dart';
 import '../../features/transactions/transactions_screen.dart';
+import '../../features/what_if/what_if_screen.dart';
 import '../../features/wrapped/wrapped_screen.dart';
 
 /// Uygulama router'ı. İlk açılışta tanıtım bitmeden başka sayfaya gidilmez.
@@ -84,6 +85,10 @@ final _routes = <RouteBase>[
     GoRoute(
       path: '/settings',
       builder: (_, _) => const SettingsScreen(),
+    ),
+    GoRoute(
+      path: '/what-if',
+      builder: (_, _) => const WhatIfScreen(),
     ),
     GoRoute(
       path: '/wrapped',
