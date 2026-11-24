@@ -106,4 +106,28 @@ void main() {
     );
     expect(w.nextMonthLabel, 'Ocak');
   });
+
+  test('en çok kategori ve gün sabit giderleri hariç tutar; pay esnek toplama göre', () {
+    final w = computeMonthlyWrap(
+      transactions: [
+        expense(15000, DateTime(2026, 11, 2), categoryId: 'rent'),
+        expense(1000, DateTime(2026, 11, 5), categoryId: 'market'),
+        expense(600, DateTime(2026, 11, 6), categoryId: 'food'),
+        expense(600, DateTime(2026, 11, 6), categoryId: 'food'),
+      ],
+      subscriptions: const [],
+      categoryNames: const {},
+      hourlyWage: null,
+      healthScore: 50,
+      month: month,
+      now: now,
+      fixedCategoryIds: const {'rent'},
+    );
+    expect(w.totalExpense, 17200, reason: 'toplam harcama sabitleri içerir');
+    expect(w.flexibleExpense, 2200);
+    expect(w.topCategoryId, 'food');
+    expect(w.topCategoryShare, closeTo(1200 / 2200, 1e-9));
+    expect(w.busiestDay, DateTime(2026, 11, 6));
+    expect(w.busiestDayAmount, 1200);
+  });
 }

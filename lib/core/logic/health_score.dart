@@ -14,6 +14,7 @@ import '../../data/models/subscription.dart';
 import '../../data/models/transaction.dart';
 import 'date_utils.dart';
 import 'subscription_logic.dart';
+import 'tr_suffix.dart';
 
 enum HealthComponentKind { budget, savings, subscriptions, regularity }
 
@@ -80,7 +81,9 @@ const _tipPriority = [
   HealthComponentKind.regularity,
 ];
 
-String _pct(double ratio) => '%${(ratio * 100).round()}';
+String _pct(double ratio) => '%${_p(ratio)}';
+
+int _p(double ratio) => (ratio * 100).round();
 
 // Flutter'a bağımlı olmamak için formatters.dart yerine intl doğrudan.
 final _money = NumberFormat.currency(locale: 'tr_TR', symbol: '₺', decimalDigits: 0);
@@ -164,7 +167,7 @@ HealthComponent _budgetComponent(
     tip = '${worstName ?? 'Bir kategori'} bütçeni ${_pct(worstRatio - 1)} aştın; '
         'ay bitene kadar bu kategoride harcamayı durdurmayı dene.';
   } else if (worstRatio >= 0.8) {
-    tip = '${worstName ?? 'Bir kategori'} bütçenin ${_pct(worstRatio)}\'ini kullandın; '
+    tip = '${worstName ?? 'Bir kategori'} bütçenin ${percentAccusative(_p(worstRatio))} kullandın; '
         'kalan günlerde dikkatli ol.';
   } else {
     tip = 'Bütçelerine uyuyorsun; bir sonraki ay limitleri biraz düşürmeyi deneyebilirsin.';
@@ -211,13 +214,13 @@ HealthComponent _savingsComponent(Iterable<Transaction> transactions, DateTime n
         ? 'Son 30 günde gelir kaydı yok.'
         : rate < 0
             ? 'Son 30 günde gelirinden ${_pct(-rate)} fazla harcadın.'
-            : 'Son 30 günde gelirinin ${_pct(rate)}\'ini biriktirdin.',
+            : 'Son 30 günde gelirinin ${percentAccusative(_p(rate))} biriktirdin.',
     tip: totals.income <= 0
         ? 'Gelirlerini de kaydet; birikim oranını ancak böyle hesaplayabiliriz.'
         : rate < targetSavingsRate
             ? 'Hedef, gelirin en az %20\'sini biriktirmek. Maaş gelir gelmez bir kısmını '
                 'Kumbara\'ya ayırmayı dene.'
-            : 'Gelirinin ${_pct(rate)}\'ini biriktiriyorsun, çok iyi! Fazlasını '
+            : 'Gelirinin ${percentAccusative(_p(rate))} biriktiriyorsun, çok iyi! Fazlasını '
                 'Kumbara\'daki bir hedefe aktararak paranı bir amaca bağla.',
   );
 }
@@ -243,7 +246,7 @@ HealthComponent _subscriptionComponent(
     value: value,
     detail: income <= 0
         ? 'Gelir kaydı olmadan oran hesaplanamadı.'
-        : 'Abonelikler aylık gelirinin ${_pct(ratio)}\'i.',
+        : 'Abonelikler aylık gelirinin ${percentPossessive(_p(ratio))}.',
     tip: unused.isNotEmpty
         ? '${unused.first.name} uzun süredir kullanılmıyor olabilir; iptal edersen '
             'yılda ${_money.format(unused.first.yearlyCost)} tasarruf edersin.'

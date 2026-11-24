@@ -38,6 +38,7 @@ class MonthlyWrap {
     required this.subscriptionMonthly,
     required this.healthScore,
     required this.advice,
+    this.flexibleExpense = 0,
   });
 
   /// Ayın ilk günü.
@@ -69,8 +70,11 @@ class MonthlyWrap {
   String get monthLabel => monthName(month.month);
   String get nextMonthLabel => monthName(month.month + 1);
 
-  /// En çok harcanan kategorinin toplam içindeki payı (0-1).
-  double get topCategoryShare => totalExpense <= 0 ? 0 : topCategoryAmount / totalExpense;
+  /// Sabit giderler (kira, fatura, abonelik) hariç toplam harcama.
+  final double flexibleExpense;
+
+  /// En çok harcanan kategorinin, sabit giderler hariç toplamdaki payı (0-1).
+  double get topCategoryShare => flexibleExpense <= 0 ? 0 : topCategoryAmount / flexibleExpense;
 
   /// Aboneliklerin bu ayki giderdeki payı (0-1).
   double get subscriptionShare =>
@@ -87,6 +91,7 @@ MonthlyWrap computeMonthlyWrap({
   required int healthScore,
   required DateTime month,
   required DateTime now,
+  Set<String> fixedCategoryIds = const {},
 }) {
   final expenses = transactions
       .where((t) => t.isExpense && t.date.year == month.year && t.date.month == month.month)
@@ -96,9 +101,14 @@ MonthlyWrap computeMonthlyWrap({
       .fold(0.0, (s, t) => s + t.amount);
   final total = expenses.fold(0.0, (s, t) => s + t.amount);
 
+  // "En çok" kartlarında sabit giderler (kira, fatura, abonelik) hariç:
+  // her ay zaten aynı oldukları için bir şey anlatmazlar.
+  final flexible = expenses.where((t) => !fixedCategoryIds.contains(t.categoryId)).toList();
+  final flexibleTotal = flexible.fold(0.0, (s, t) => s + t.amount);
+
   // En çok harcanan kategori
   final byCategory = <String, double>{};
-  for (final t in expenses) {
+  for (final t in flexible) {
     byCategory[t.categoryId] = (byCategory[t.categoryId] ?? 0) + t.amount;
   }
   final topCategory = _maxEntry(byCategory);
@@ -126,7 +136,7 @@ MonthlyWrap computeMonthlyWrap({
 
   // En çok harcanan gün
   final byDay = <DateTime, double>{};
-  for (final t in expenses) {
+  for (final t in flexible) {
     final d = dateOnly(t.date);
     byDay[d] = (byDay[d] ?? 0) + t.amount;
   }
@@ -138,6 +148,7 @@ MonthlyWrap computeMonthlyWrap({
     month: DateTime(month.year, month.month),
     totalExpense: total,
     totalIncome: totalIncome,
+    flexibleExpense: flexibleTotal,
     expenseCount: expenses.length,
     topCategoryId: topCategory?.key,
     topCategoryAmount: topCategory?.value ?? 0,

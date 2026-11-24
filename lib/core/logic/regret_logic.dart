@@ -5,6 +5,9 @@ library;
 
 import '../../data/models/enums.dart';
 import '../../data/models/transaction.dart';
+import 'tr_suffix.dart';
+
+export 'tr_suffix.dart' show percentAblative;
 
 /// Harcamadan kaç gün sonra sorulur.
 const regretDelay = Duration(days: 3);
@@ -129,45 +132,4 @@ RegretAnalysis analyzeRegrets(
     categoryInsight: categoryInsight,
     moodInsight: moodInsight,
   );
-}
-
-/// "%60'ından", "%67'sinden", "%100'ünden": sayının okunuşuna göre
-/// iyelik + ayrılma eki (Türkçe ünlü uyumu).
-String percentAblative(int p) {
-  final n = p.abs();
-  final String suffix;
-  if (n == 0) {
-    suffix = 'ından'; // sıfır
-  } else if (n % 1000000 == 0) {
-    suffix = 'undan'; // milyon
-  } else if (n % 1000 == 0) {
-    suffix = 'inden'; // bin
-  } else if (n % 100 == 0) {
-    suffix = 'ünden'; // yüz
-  } else if (n % 10 == 0) {
-    suffix = const {
-      1: 'undan', // on
-      2: 'sinden', // yirmi
-      3: 'undan', // otuz
-      4: 'ından', // kırk
-      5: 'sinden', // elli
-      6: 'ından', // altmış
-      7: 'inden', // yetmiş
-      8: 'inden', // seksen
-      9: 'ından', // doksan
-    }[(n ~/ 10) % 10]!;
-  } else {
-    suffix = const {
-      1: 'inden', // bir
-      2: 'sinden', // iki
-      3: 'ünden', // üç
-      4: 'ünden', // dört
-      5: 'inden', // beş
-      6: 'sından', // altı
-      7: 'sinden', // yedi
-      8: 'inden', // sekiz
-      9: 'undan', // dokuz
-    }[n % 10]!;
-  }
-  return "%$p'$suffix";
 }

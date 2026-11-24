@@ -1,5 +1,6 @@
 import 'package:butcora/core/logic/fixed_costs.dart';
 import 'package:butcora/core/logic/regret_logic.dart';
+import 'package:butcora/core/logic/tr_suffix.dart';
 import 'package:butcora/data/models/category.dart';
 import 'package:butcora/data/models/enums.dart';
 import 'package:butcora/data/models/transaction.dart';
@@ -103,6 +104,19 @@ void main() {
     expect(percentAblative(9), "%9'undan");
     expect(percentAblative(10), "%10'undan");
     expect(percentAblative(0), "%0'ından");
+  });
+
+  test('Türkçe yüzde iyelik ve belirtme ekleri', () {
+    expect(percentPossessive(4), "%4'ü");
+    expect(percentPossessive(16), "%16'sı");
+    expect(percentPossessive(60), "%60'ı");
+    expect(percentPossessive(7), "%7'si");
+    expect(percentAccusative(7), "%7'sini");
+    expect(percentAccusative(35), "%35'ini");
+    expect(percentAccusative(89), "%89'unu");
+    expect(percentAccusative(60), "%60'ını");
+    expect(percentAccusative(100), "%100'ünü");
+    expect(percentAccusative(20), "%20'sini");
   });
 
   test('sabit gider kategorileri: kira, fatura, abonelik ikonları + abonelik kategorisi', () {
