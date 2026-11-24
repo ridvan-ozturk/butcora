@@ -152,6 +152,40 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ),
           ),
           const SizedBox(height: 16),
+          Card(
+            child: SwitchListTile(
+              secondary: const Text('📳', style: TextStyle(fontSize: 24)),
+              title: const Text('Salla-Gizle'),
+              subtitle: const Text('Telefonu salla, tüm tutarlar ₺••• olsun. Tekrar salla, geri gelsin.'),
+              value: ref.watch(settingsProvider).shakeToHide,
+              onChanged: (v) {
+                final s = ref.read(settingsProvider);
+                ref.read(settingsProvider.notifier).update(s.copyWith(shakeToHide: v));
+              },
+            ),
+          ),
+          const SizedBox(height: 16),
+          _Section(
+            title: '😬 Pişmanlık testi',
+            subtitle: 'Bu tutarın üstündeki harcamalarını 3 gün sonra "memnun musun?" '
+                'diye soralım (kira, fatura ve abonelikler hariç).',
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final v in const [250.0, 500.0, 1000.0, 2000.0])
+                  ChoiceChip(
+                    label: Text(formatMoney(v).replaceAll(',00', '')),
+                    selected: ref.watch(settingsProvider).effectiveRegretThreshold == v,
+                    onSelected: (_) {
+                      final s = ref.read(settingsProvider);
+                      ref.read(settingsProvider.notifier).update(s.copyWith(regretThreshold: v));
+                    },
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
           _Section(
             title: '⏱ Emek Saati',
             subtitle: 'Saatlik kazancını gir; her harcamanın kaç saatlik '

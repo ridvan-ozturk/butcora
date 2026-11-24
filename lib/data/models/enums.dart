@@ -7,6 +7,23 @@ enum Mood { happy, neutral, sad, stressed }
 
 enum BillingCycle { monthly, yearly }
 
+/// Pişmanlık testi cevabı.
+enum RegretAnswer { worth, unsure, regret }
+
+extension RegretAnswerLabel on RegretAnswer {
+  String get label => switch (this) {
+        RegretAnswer.worth => 'Değdi',
+        RegretAnswer.unsure => 'Kararsızım',
+        RegretAnswer.regret => 'Pişmanım',
+      };
+
+  String get emoji => switch (this) {
+        RegretAnswer.worth => '👍',
+        RegretAnswer.unsure => '😐',
+        RegretAnswer.regret => '👎',
+      };
+}
+
 extension AccountTypeLabel on AccountType {
   String get label => switch (this) {
         AccountType.cash => 'Nakit',

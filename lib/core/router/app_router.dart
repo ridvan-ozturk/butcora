@@ -5,10 +5,13 @@ import '../../data/providers.dart';
 import '../../features/accounts/accounts_screen.dart';
 import '../../features/budgets/budgets_screen.dart';
 import '../../features/categories/categories_screen.dart';
+import '../../features/cooling/cooling_screen.dart';
+import '../../features/future/future_screen.dart';
 import '../../features/goals/goals_screen.dart';
 import '../../features/home/home_screen.dart';
 import '../../features/more/more_screen.dart';
 import '../../features/onboarding/onboarding_screen.dart';
+import '../../features/regret/regret_widgets.dart';
 import '../../features/shell/main_shell.dart';
 import '../../features/settings/settings_screen.dart';
 import '../../features/stats/stats_screen.dart';
@@ -85,6 +88,20 @@ final _routes = <RouteBase>[
     GoRoute(
       path: '/settings',
       builder: (_, _) => const SettingsScreen(),
+    ),
+    GoRoute(
+      path: '/regret',
+      builder: (_, _) => const RegretScreen(),
+    ),
+    GoRoute(
+      path: '/cooling',
+      builder: (_, _) => const CoolingScreen(),
+    ),
+    GoRoute(
+      path: '/future',
+      builder: (_, state) => FutureScreen(
+        extraMonthlySaving: state.extra is double ? state.extra! as double : 0,
+      ),
     ),
     GoRoute(
       path: '/what-if',

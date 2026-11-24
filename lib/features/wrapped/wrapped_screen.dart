@@ -7,6 +7,7 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../core/logic/health_score.dart';
 import '../../core/logic/monthly_wrap.dart';
+import '../../core/logic/tr_suffix.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/widgets/butcora_logo.dart';
 import '../../data/models/enums.dart';
@@ -388,8 +389,8 @@ class _CategoryStory extends StatelessWidget {
       kicker: 'Paranın en çok gittiği yer',
       main: Text(name),
       footer:
-          '${formatMoney(wrap.topCategoryAmount)} · harcamalarının '
-          '%${(wrap.topCategoryShare * 100).round()}\'i',
+          '${formatMoney(wrap.topCategoryAmount)} · harcamaların içindeki payı '
+          '%${(wrap.topCategoryShare * 100).round()}\n(sabit giderler hariç)',
     );
   }
 }
@@ -461,18 +462,18 @@ class _DayStory extends StatelessWidget {
     final day = wrap.busiestDay;
     if (day == null) {
       return const _Story(
-        emoji: '📅',
+        emoji: '💳',
         kicker: 'En çok harcadığın gün',
         main: Text('-'),
       );
     }
     return _Story(
-      emoji: '📅',
+      emoji: '💳',
       kicker: 'En çok harcadığın gün',
       main: Text(
         '${day.day} ${wrap.monthLabel}\n${turkishWeekdays[day.weekday - 1]}',
       ),
-      footer: 'O gün ${formatMoney(wrap.busiestDayAmount)} harcadın.',
+      footer: 'O gün ${formatMoney(wrap.busiestDayAmount)} harcadın.\n(sabit giderler hariç)',
     );
   }
 }
@@ -493,7 +494,7 @@ class _SubscriptionStory extends StatelessWidget {
         style: _big(context),
       ),
       footer:
-          'Bu ayki harcamalarının %${(wrap.subscriptionShare * 100).round()}\'i '
+          'Bu ayki harcamalarının ${percentPossessive((wrap.subscriptionShare * 100).round())} '
           'aboneliklere gidiyor. Yılda ${formatMoney(wrap.subscriptionMonthly * 12)}.',
     );
   }
@@ -530,7 +531,7 @@ class _AdviceStory extends StatelessWidget {
       emoji: '💡',
       kicker: '${wrap.nextMonthLabel} için tavsiye',
       main: Text(
-        wrap.advice,
+        maskAmounts(wrap.advice),
         style: Theme.of(context).textTheme.headlineSmall?.copyWith(
           color: _white,
           fontWeight: FontWeight.w600,

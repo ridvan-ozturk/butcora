@@ -60,10 +60,6 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       onboardingDone: true,
     ));
     await db.seedDemo();
-    await notifications.scheduleSubscriptionReminders(
-      db.subscriptions.getAll(),
-      DateTime.now(),
-    );
 
     if (!mounted) return;
     reloadAllData(ref);

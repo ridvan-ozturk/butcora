@@ -1,9 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/logic/fixed_costs.dart';
 import '../../core/logic/health_score.dart';
 import '../../core/logic/month_end_forecast.dart';
 import '../../core/logic/monthly_wrap.dart';
 import '../../core/logic/streak.dart';
+import '../../core/logic/tree_logic.dart';
 import '../../data/calculations.dart';
 import '../../data/providers.dart';
 
@@ -27,6 +29,14 @@ final healthScoreProvider = Provider<HealthScore>((ref) {
   );
 });
 
+/// BUTCORA ağacının görünüşü (skor + kumbara hedefleri).
+final treeStateProvider = Provider<TreeState>((ref) {
+  return computeTreeState(
+    score: ref.watch(healthScoreProvider).score,
+    goals: ref.watch(goalsProvider),
+  );
+});
+
 /// Bu ayın özeti (Wrapped).
 final monthlyWrapProvider = Provider<MonthlyWrap>((ref) {
   final now = DateTime.now();
@@ -38,6 +48,7 @@ final monthlyWrapProvider = Provider<MonthlyWrap>((ref) {
     healthScore: ref.watch(healthScoreProvider).score,
     month: DateTime(now.year, now.month),
     now: now,
+    fixedCategoryIds: fixedCategoryIds(ref.watch(categoriesProvider), ref.watch(subscriptionsProvider)),
   );
 });
 

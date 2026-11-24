@@ -4,6 +4,8 @@ class UserSettings {
     this.themeModeIndex = 0,
     this.hasSeeded = false,
     this.onboardingDone = false,
+    this.regretThreshold,
+    this.shakeToHide = true,
   });
 
   /// Emek Saati: saatlik kazanç (₺). Bir harcamanın kaç saatlik emek
@@ -19,17 +21,31 @@ class UserSettings {
   /// İlk açılış tanıtımı tamamlandı mı?
   final bool onboardingDone;
 
+  /// Pişmanlık testi: bu tutarın üstündeki giderler sorulur. null = varsayılan.
+  final double? regretThreshold;
+
+  /// Salla-Gizle açık mı?
+  final bool shakeToHide;
+
+  static const defaultRegretThreshold = 500.0;
+
+  double get effectiveRegretThreshold => regretThreshold ?? defaultRegretThreshold;
+
   UserSettings copyWith({
     double? hourlyWage,
     int? themeModeIndex,
     bool? hasSeeded,
     bool? onboardingDone,
+    double? regretThreshold,
+    bool? shakeToHide,
   }) {
     return UserSettings(
       hourlyWage: hourlyWage ?? this.hourlyWage,
       themeModeIndex: themeModeIndex ?? this.themeModeIndex,
       hasSeeded: hasSeeded ?? this.hasSeeded,
       onboardingDone: onboardingDone ?? this.onboardingDone,
+      regretThreshold: regretThreshold ?? this.regretThreshold,
+      shakeToHide: shakeToHide ?? this.shakeToHide,
     );
   }
 }

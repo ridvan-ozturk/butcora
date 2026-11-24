@@ -16,6 +16,7 @@ import '../../data/models/category.dart';
 import '../../data/models/enums.dart';
 import '../../data/models/transaction.dart';
 import '../../data/providers.dart';
+import '../regret/regret_widgets.dart';
 
 class StatsScreen extends ConsumerStatefulWidget {
   const StatsScreen({super.key});
@@ -91,6 +92,8 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
                     from: DateTime.now().subtract(const Duration(days: 90)),
                   ),
                 ),
+                const SizedBox(height: 16),
+                const RegretStatsCard(),
               ],
             ),
     );

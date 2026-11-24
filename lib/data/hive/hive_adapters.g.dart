@@ -280,13 +280,14 @@ class TransactionAdapter extends TypeAdapter<Transaction> {
       date: fields[5] as DateTime,
       note: fields[6] as String?,
       mood: fields[7] as Mood?,
+      regret: fields[8] as RegretAnswer?,
     );
   }
 
   @override
   void write(BinaryWriter writer, Transaction obj) {
     writer
-      ..writeByte(8)
+      ..writeByte(9)
       ..writeByte(0)
       ..write(obj.id)
       ..writeByte(1)
@@ -302,7 +303,9 @@ class TransactionAdapter extends TypeAdapter<Transaction> {
       ..writeByte(6)
       ..write(obj.note)
       ..writeByte(7)
-      ..write(obj.mood);
+      ..write(obj.mood)
+      ..writeByte(8)
+      ..write(obj.regret);
   }
 
   @override
@@ -499,13 +502,15 @@ class UserSettingsAdapter extends TypeAdapter<UserSettings> {
       themeModeIndex: fields[1] == null ? 0 : (fields[1] as num).toInt(),
       hasSeeded: fields[2] == null ? false : fields[2] as bool,
       onboardingDone: fields[3] == null ? false : fields[3] as bool,
+      regretThreshold: (fields[4] as num?)?.toDouble(),
+      shakeToHide: fields[5] == null ? true : fields[5] as bool,
     );
   }
 
   @override
   void write(BinaryWriter writer, UserSettings obj) {
     writer
-      ..writeByte(4)
+      ..writeByte(6)
       ..writeByte(0)
       ..write(obj.hourlyWage)
       ..writeByte(1)
@@ -513,7 +518,11 @@ class UserSettingsAdapter extends TypeAdapter<UserSettings> {
       ..writeByte(2)
       ..write(obj.hasSeeded)
       ..writeByte(3)
-      ..write(obj.onboardingDone);
+      ..write(obj.onboardingDone)
+      ..writeByte(4)
+      ..write(obj.regretThreshold)
+      ..writeByte(5)
+      ..write(obj.shakeToHide);
   }
 
   @override
@@ -523,6 +532,146 @@ class UserSettingsAdapter extends TypeAdapter<UserSettings> {
   bool operator ==(Object other) =>
       identical(this, other) ||
       other is UserSettingsAdapter &&
+          runtimeType == other.runtimeType &&
+          typeId == other.typeId;
+}
+
+class WishStatusAdapter extends TypeAdapter<WishStatus> {
+  @override
+  final typeId = 11;
+
+  @override
+  WishStatus read(BinaryReader reader) {
+    switch (reader.readByte()) {
+      case 0:
+        return WishStatus.cooling;
+      case 1:
+        return WishStatus.bought;
+      case 2:
+        return WishStatus.skipped;
+      default:
+        return WishStatus.cooling;
+    }
+  }
+
+  @override
+  void write(BinaryWriter writer, WishStatus obj) {
+    switch (obj) {
+      case WishStatus.cooling:
+        writer.writeByte(0);
+      case WishStatus.bought:
+        writer.writeByte(1);
+      case WishStatus.skipped:
+        writer.writeByte(2);
+    }
+  }
+
+  @override
+  int get hashCode => typeId.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is WishStatusAdapter &&
+          runtimeType == other.runtimeType &&
+          typeId == other.typeId;
+}
+
+class WishItemAdapter extends TypeAdapter<WishItem> {
+  @override
+  final typeId = 12;
+
+  @override
+  WishItem read(BinaryReader reader) {
+    final numOfFields = reader.readByte();
+    final fields = <int, dynamic>{
+      for (int i = 0; i < numOfFields; i++) reader.readByte(): reader.read(),
+    };
+    return WishItem(
+      id: fields[0] as String,
+      name: fields[1] as String,
+      amount: (fields[2] as num).toDouble(),
+      categoryId: fields[3] as String,
+      createdAt: fields[4] as DateTime,
+      coolingHours: (fields[5] as num).toInt(),
+      status: fields[6] == null ? WishStatus.cooling : fields[6] as WishStatus,
+      decidedAt: fields[7] as DateTime?,
+      rescuedToGoalId: fields[8] as String?,
+    );
+  }
+
+  @override
+  void write(BinaryWriter writer, WishItem obj) {
+    writer
+      ..writeByte(9)
+      ..writeByte(0)
+      ..write(obj.id)
+      ..writeByte(1)
+      ..write(obj.name)
+      ..writeByte(2)
+      ..write(obj.amount)
+      ..writeByte(3)
+      ..write(obj.categoryId)
+      ..writeByte(4)
+      ..write(obj.createdAt)
+      ..writeByte(5)
+      ..write(obj.coolingHours)
+      ..writeByte(6)
+      ..write(obj.status)
+      ..writeByte(7)
+      ..write(obj.decidedAt)
+      ..writeByte(8)
+      ..write(obj.rescuedToGoalId);
+  }
+
+  @override
+  int get hashCode => typeId.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is WishItemAdapter &&
+          runtimeType == other.runtimeType &&
+          typeId == other.typeId;
+}
+
+class RegretAnswerAdapter extends TypeAdapter<RegretAnswer> {
+  @override
+  final typeId = 13;
+
+  @override
+  RegretAnswer read(BinaryReader reader) {
+    switch (reader.readByte()) {
+      case 0:
+        return RegretAnswer.worth;
+      case 1:
+        return RegretAnswer.unsure;
+      case 2:
+        return RegretAnswer.regret;
+      default:
+        return RegretAnswer.worth;
+    }
+  }
+
+  @override
+  void write(BinaryWriter writer, RegretAnswer obj) {
+    switch (obj) {
+      case RegretAnswer.worth:
+        writer.writeByte(0);
+      case RegretAnswer.unsure:
+        writer.writeByte(1);
+      case RegretAnswer.regret:
+        writer.writeByte(2);
+    }
+  }
+
+  @override
+  int get hashCode => typeId.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is RegretAnswerAdapter &&
           runtimeType == other.runtimeType &&
           typeId == other.typeId;
 }

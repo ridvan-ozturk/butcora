@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/constants/app_constants.dart';
 import '../../core/constants/app_icons.dart';
@@ -75,6 +76,14 @@ class _WhatIfScreenState extends ConsumerState<WhatIfScreen> {
                       Text(
                         'Değişiklikler yalnızca simülasyondur; verilerin değişmez.',
                         style: textTheme.bodySmall,
+                      ),
+                      const SizedBox(height: 8),
+                      OutlinedButton.icon(
+                        onPressed: () => context.push('/future', extra: result.monthlySaving),
+                        icon: const Text('🔭'),
+                        label: Text(result.hasChange
+                            ? 'Bu senaryoyla 10 yıl sonrasını gör'
+                            : 'Gelecekteki Sen: 1, 5, 10 yıl'),
                       ),
                       if (subscriptions.isNotEmpty) ...[
                         const SizedBox(height: 16),

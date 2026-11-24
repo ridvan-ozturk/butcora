@@ -8,8 +8,20 @@ final _currency = NumberFormat.currency(
   decimalDigits: 2,
 );
 
-/// 1234.5 -> "₺1.234,50"
-String formatMoney(num amount) => _currency.format(amount);
+/// SALLA-GİZLE: true iken tüm tutarlar "₺•••" gösterilir.
+/// Değiştirmek için [PrivacyController] kullanılır (ekranları yeniden çizer).
+bool moneyHidden = false;
+
+const hiddenMoney = '${AppConstants.currencySymbol}•••';
+
+/// 1234.5 -> "₺1.234,50" (gizliyken "₺•••")
+String formatMoney(num amount) => moneyHidden ? hiddenMoney : _currency.format(amount);
+
+final _amountPattern = RegExp('${AppConstants.currencySymbol}\\s?[0-9][0-9.,]*');
+
+/// Hesaplama katmanının ürettiği cümlelerdeki tutarları gizler
+/// ("yılda ₺14.400 tasarruf" -> "yılda ₺••• tasarruf").
+String maskAmounts(String text) => moneyHidden ? text.replaceAll(_amountPattern, hiddenMoney) : text;
 
 /// 24 Kasım 2026
 String formatDate(DateTime date) =>

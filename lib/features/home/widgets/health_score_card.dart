@@ -5,7 +5,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/constants/app_constants.dart';
 import '../../../core/logic/health_score.dart';
+import '../../../core/logic/tree_logic.dart';
+import '../../../core/utils/formatters.dart';
 import '../home_providers.dart';
+import 'butcora_tree.dart';
 
 Color scoreColor(num score) {
   if (score >= 80) return AppColors.income;
@@ -21,6 +24,7 @@ class HealthScoreCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final health = ref.watch(healthScoreProvider);
+    final tree = ref.watch(treeStateProvider);
     final textTheme = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
 
@@ -29,57 +33,128 @@ class HealthScoreCard extends ConsumerWidget {
       child: InkWell(
         onTap: () => _showBreakdown(context, health),
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.fromLTRB(8, 12, 16, 12),
           child: Row(
             children: [
-              // 0'dan skora doğru dolan gösterge.
-              TweenAnimationBuilder<double>(
-                tween: Tween(begin: 0, end: health.score.toDouble()),
-                duration: const Duration(milliseconds: 1200),
-                curve: Curves.easeOutCubic,
-                builder: (context, value, _) => SizedBox(
-                  width: 96,
-                  height: 96,
-                  child: CustomPaint(
-                    painter: _GaugePainter(
-                      progress: value / 100,
-                      color: scoreColor(value),
-                      trackColor: scheme.outlineVariant.withValues(alpha: 0.35),
-                    ),
-                    child: Center(
-                      child: Text(
-                        '${value.round()}',
-                        style: textTheme.headlineMedium?.copyWith(
-                          fontWeight: FontWeight.w700,
-                          color: scoreColor(value),
-                        ),
-                      ),
-                    ),
-                  ),
+              // BUTCORA Ağacı: dokununca "Ağacın neden böyle?"
+              GestureDetector(
+                // Kartın dokunuşunu (skor dökümü) değil, ağacınkini al.
+                behavior: HitTestBehavior.opaque,
+                onTap: () => _showTreeExplanation(context, tree, health),
+                child: Semantics(
+                  label: 'BUTCORA ağacı, açıklama için dokun',
+                  button: true,
+                  child: ButcoraTree(tree: tree, size: const Size(128, 136)),
                 ),
               ),
-              const SizedBox(width: 16),
+              const SizedBox(width: 8),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text('Finansal Sağlık', style: textTheme.titleMedium),
-                    Text(
-                      health.label,
-                      style: textTheme.titleLarge?.copyWith(
-                        color: scoreColor(health.score),
-                        fontWeight: FontWeight.w600,
+                    const SizedBox(height: 6),
+                    Row(
+                      children: [
+                        // 0'dan skora doğru dolan gösterge.
+                        TweenAnimationBuilder<double>(
+                          tween: Tween(begin: 0, end: health.score.toDouble()),
+                          duration: const Duration(milliseconds: 1200),
+                          curve: Curves.easeOutCubic,
+                          builder: (context, value, _) => SizedBox(
+                            width: 72,
+                            height: 72,
+                            child: CustomPaint(
+                              painter: _GaugePainter(
+                                progress: value / 100,
+                                color: scoreColor(value),
+                                trackColor: scheme.outlineVariant.withValues(alpha: 0.35),
+                              ),
+                              child: Center(
+                                child: Text(
+                                  '${value.round()}',
+                                  style: textTheme.titleLarge?.copyWith(
+                                    fontWeight: FontWeight.w700,
+                                    color: scoreColor(value),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            health.label,
+                            style: textTheme.titleMedium?.copyWith(
+                              color: scoreColor(health.score),
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    InkWell(
+                      borderRadius: BorderRadius.circular(8),
+                      onTap: () => _showTreeExplanation(context, tree, health),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 4),
+                        child: Text(
+                          '🌳 Ağacın neden böyle?',
+                          style: textTheme.bodySmall?.copyWith(
+                            color: scheme.primary,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
                       ),
                     ),
-                    const SizedBox(height: 4),
                     Text(
-                      'Ayrıntılar ve öneriler için dokun',
+                      'Döküm ve öneriler için dokun',
                       style: textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
                     ),
                   ],
                 ),
               ),
               const Icon(Icons.chevron_right_rounded),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _showTreeExplanation(BuildContext context, TreeState tree, HealthScore health) {
+    final lines = explainTree(tree, weakestTip: health.tips.firstOrNull);
+    showModalBottomSheet(
+      context: context,
+      useRootNavigator: true,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (sheetContext) => SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(child: ButcoraTree(tree: tree, size: const Size(200, 210))),
+              const SizedBox(height: 12),
+              Text('Ağacın neden böyle?', style: Theme.of(sheetContext).textTheme.titleLarge),
+              const SizedBox(height: 8),
+              for (final line in lines)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Text(maskAmounts(line), style: Theme.of(sheetContext).textTheme.bodyLarge),
+                ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                onPressed: () {
+                  Navigator.pop(sheetContext);
+                  _showBreakdown(context, health);
+                },
+                icon: const Icon(Icons.insights_rounded),
+                label: const Text('Skor dökümünü gör'),
+              ),
             ],
           ),
         ),
@@ -158,7 +233,7 @@ class _Breakdown extends StatelessWidget {
             margin: const EdgeInsets.only(bottom: 8),
             child: ListTile(
               leading: const Text('💡', style: TextStyle(fontSize: 22)),
-              title: Text(tip, style: textTheme.bodyMedium),
+              title: Text(maskAmounts(tip), style: textTheme.bodyMedium),
             ),
           ),
       ],

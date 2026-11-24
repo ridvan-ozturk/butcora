@@ -6,6 +6,7 @@ import '../models/enums.dart';
 import '../models/savings_goal.dart';
 import '../models/subscription.dart';
 import '../models/transaction.dart';
+import '../models/wish_item.dart';
 
 /// İlk açılışta (onboarding sonrası) yüklenen demo verisi.
 ///
@@ -104,6 +105,7 @@ class SeedData {
       double amount, {
       String? note,
       Mood? mood,
+      RegretAnswer? regret,
       bool income = false,
     }) {
       // Bu ayın henüz gelmemiş günlerini ekleme.
@@ -118,46 +120,50 @@ class SeedData {
         date: date,
         note: note,
         mood: mood,
+        regret: regret,
       ));
     }
 
     // ---- Geçen ay
     add(_lastMonth(1, 9), 'cat_salary', 'acc_bank', 42000, note: 'Maaş', income: true);
     add(_lastMonth(2, 10), 'cat_rent', 'acc_bank', 15000, note: 'Kira');
-    add(_lastMonth(6, 18), 'cat_market', 'acc_card', 1240.50, note: 'Haftalık market');
+    add(_lastMonth(6, 18), 'cat_market', 'acc_card', 1240.50, note: 'Haftalık market', regret: RegretAnswer.worth);
     add(_lastMonth(8), 'cat_subs', 'acc_card', 229.99, note: 'Dizi Platformu');
     add(_lastMonth(9), 'cat_bills', 'acc_bank', 860, note: 'Elektrik faturası', mood: Mood.stressed);
     add(_lastMonth(10), 'cat_subs', 'acc_card', 1200, note: 'Spor Salonu');
     add(_lastMonth(12), 'cat_freelance', 'acc_bank', 6500, note: 'Logo tasarımı', income: true, mood: Mood.happy);
-    add(_lastMonth(13, 20), 'cat_food', 'acc_card', 640, note: 'Akşam yemeği', mood: Mood.happy);
-    add(_lastMonth(15, 18), 'cat_market', 'acc_card', 1530.20, note: 'Haftalık market', mood: Mood.neutral);
-    add(_lastMonth(17, 23), 'cat_food', 'acc_card', 1150, note: 'Gece siparişi', mood: Mood.stressed);
-    add(_lastMonth(19, 17), 'cat_transport', 'acc_card', 1200, note: 'Benzin');
+    add(_lastMonth(13, 20), 'cat_food', 'acc_card', 640, note: 'Akşam yemeği', mood: Mood.happy, regret: RegretAnswer.worth);
+    add(_lastMonth(14, 20), 'cat_clothes', 'acc_card', 750, note: 'Kazak', mood: Mood.neutral, regret: RegretAnswer.worth);
+    add(_lastMonth(15, 18), 'cat_market', 'acc_card', 1530.20, note: 'Haftalık market', mood: Mood.neutral, regret: RegretAnswer.worth);
+    add(_lastMonth(17, 23), 'cat_food', 'acc_card', 1150, note: 'Gece siparişi', mood: Mood.stressed, regret: RegretAnswer.regret);
+    add(_lastMonth(19, 17), 'cat_transport', 'acc_card', 1200, note: 'Benzin', mood: Mood.stressed, regret: RegretAnswer.worth);
     add(_lastMonth(21, 16), 'cat_health', 'acc_cash', 450, note: 'Eczane');
     // Geçen ayın son günleri: "son 30 gün" birikim oranını orta düzeye çeker.
-    add(_lastMonthEnd(4, 19), 'cat_market', 'acc_card', 1380.60, note: 'Aylık büyük alışveriş');
-    add(_lastMonthEnd(3, 21), 'cat_food', 'acc_card', 890, note: 'Arkadaşlarla yemek', mood: Mood.happy);
+    add(_lastMonthEnd(4, 19), 'cat_market', 'acc_card', 1380.60, note: 'Aylık büyük alışveriş', regret: RegretAnswer.unsure);
+    add(_lastMonthEnd(3, 21), 'cat_food', 'acc_card', 890, note: 'Arkadaşlarla yemek', mood: Mood.happy, regret: RegretAnswer.worth);
     add(_lastMonthEnd(2), 'cat_subs', 'acc_card', 99.99, note: 'Müzik Uygulaması');
-    add(_lastMonthEnd(1, 15), 'cat_fun', 'acc_card', 2900, note: 'Hafta sonu kaçamağı', mood: Mood.happy);
-    add(_lastMonthEnd(0, 22), 'cat_clothes', 'acc_card', 1100, note: 'Ceket', mood: Mood.sad);
+    add(_lastMonthEnd(1, 15), 'cat_fun', 'acc_card', 2900, note: 'Hafta sonu kaçamağı', mood: Mood.happy, regret: RegretAnswer.unsure);
+    add(_lastMonthEnd(0, 22), 'cat_clothes', 'acc_card', 1100, note: 'Ceket', mood: Mood.sad, regret: RegretAnswer.regret);
 
+    // Pişmanlık testi: 3 günü dolmuş büyük harcamalar cevaplanmış; 20'sindeki
+    // Konser bileti ve Gece siparişi 'Bekleyen değerlendirmeler'de kalır.
     // ---- Bu ay (gün sabit)
     add(_thisMonth(1, 9), 'cat_salary', 'acc_bank', 42000, note: 'Maaş', income: true);
     add(_thisMonth(2, 10), 'cat_rent', 'acc_bank', 15000, note: 'Kira');
-    add(_thisMonth(3, 18), 'cat_market', 'acc_card', 1250.40, note: 'Haftalık market');
+    add(_thisMonth(3, 18), 'cat_market', 'acc_card', 1250.40, note: 'Haftalık market', regret: RegretAnswer.worth);
     add(_thisMonth(4, 8), 'cat_transport', 'acc_card', 500, note: 'Toplu taşıma kartı');
     add(_thisMonth(5, 13), 'cat_food', 'acc_cash', 320, note: 'Öğle yemeği', mood: Mood.neutral);
     add(_thisMonth(6, 20), 'cat_fun', 'acc_card', 450, note: 'Sinema', mood: Mood.happy);
-    add(_thisMonth(7, 16), 'cat_health', 'acc_cash', 680, note: 'Eczane');
+    add(_thisMonth(7, 16), 'cat_health', 'acc_cash', 680, note: 'Eczane', regret: RegretAnswer.worth);
     add(_thisMonth(8), 'cat_bills', 'acc_bank', 1100, note: 'Elektrik faturası', mood: Mood.stressed);
     add(_thisMonth(8, 14), 'cat_subs', 'acc_card', 229.99, note: 'Dizi Platformu');
-    add(_thisMonth(8, 17), 'cat_transport', 'acc_card', 600, note: 'Benzin');
+    add(_thisMonth(8, 17), 'cat_transport', 'acc_card', 600, note: 'Benzin', regret: RegretAnswer.worth);
     add(_thisMonth(9), 'cat_bills', 'acc_bank', 449.90, note: 'İnternet');
-    add(_thisMonth(9, 21), 'cat_food', 'acc_card', 640, note: 'Akşam yemeği', mood: Mood.happy);
+    add(_thisMonth(9, 21), 'cat_food', 'acc_card', 640, note: 'Akşam yemeği', mood: Mood.happy, regret: RegretAnswer.worth);
     add(_thisMonth(10), 'cat_subs', 'acc_card', 1200, note: 'Spor Salonu');
-    add(_thisMonth(10, 19), 'cat_market', 'acc_card', 980.75, note: 'Market', mood: Mood.neutral);
-    add(_thisMonth(12, 22), 'cat_clothes', 'acc_card', 1300, note: 'Mont', mood: Mood.sad);
-    add(_thisMonth(17, 18), 'cat_market', 'acc_card', 1420.20, note: 'Haftalık market');
+    add(_thisMonth(10, 19), 'cat_market', 'acc_card', 980.75, note: 'Market', mood: Mood.neutral, regret: RegretAnswer.worth);
+    add(_thisMonth(12, 22), 'cat_clothes', 'acc_card', 1300, note: 'Mont', mood: Mood.stressed, regret: RegretAnswer.regret);
+    add(_thisMonth(17, 18), 'cat_market', 'acc_card', 1420.20, note: 'Haftalık market', mood: Mood.stressed, regret: RegretAnswer.regret);
     add(_thisMonth(18), 'cat_bills', 'acc_bank', 1850, note: 'Doğalgaz faturası', mood: Mood.stressed);
     add(_thisMonth(20, 15), 'cat_fun', 'acc_card', 1800, note: 'Konser bileti', mood: Mood.happy);
     add(_thisMonth(20, 23), 'cat_food', 'acc_card', 1150, note: 'Gece siparişi', mood: Mood.stressed);
@@ -269,6 +275,51 @@ class SeedData {
           createdAt: _daysAgo(90),
           deadline: DateTime(now.year + 1, now.month, 1),
           emoji: '🛟',
+        ),
+      ];
+
+  // ------------------------------------------------------------ Soğuma Odası
+
+  List<WishItem> get wishes => [
+        // Süresi dolmuş: demoda "Aldım / Vazgeçtim" kararı gösterilir.
+        WishItem(
+          id: 'wish_headphones',
+          name: 'Kablosuz kulaklık',
+          amount: 2899,
+          categoryId: 'cat_fun',
+          createdAt: now.subtract(const Duration(hours: 26)),
+          coolingHours: 24,
+        ),
+        // Hâlâ soğuyor: geri sayım.
+        WishItem(
+          id: 'wish_sneakers',
+          name: 'Yeni spor ayakkabı',
+          amount: 3450,
+          categoryId: 'cat_clothes',
+          createdAt: now.subtract(const Duration(hours: 17)),
+          coolingHours: 72,
+        ),
+        // Daha önce vazgeçilenler: "₺X kurtardın" sayacı.
+        WishItem(
+          id: 'wish_watch',
+          name: 'Akıllı saat',
+          amount: 4200,
+          categoryId: 'cat_fun',
+          createdAt: now.subtract(const Duration(days: 20)),
+          coolingHours: 48,
+          status: WishStatus.skipped,
+          decidedAt: now.subtract(const Duration(days: 18)),
+          rescuedToGoalId: 'goal_holiday',
+        ),
+        WishItem(
+          id: 'wish_jacket',
+          name: 'İndirimli mont',
+          amount: 1650,
+          categoryId: 'cat_clothes',
+          createdAt: now.subtract(const Duration(days: 9)),
+          coolingHours: 24,
+          status: WishStatus.skipped,
+          decidedAt: now.subtract(const Duration(days: 8)),
         ),
       ];
 }

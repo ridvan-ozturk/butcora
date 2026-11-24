@@ -10,6 +10,7 @@ class Transaction {
     required this.date,
     this.note,
     this.mood,
+    this.regret,
   });
 
   final String id;
@@ -24,6 +25,21 @@ class Transaction {
 
   /// Duygu Etiketi (opsiyonel).
   final Mood? mood;
+
+  /// Pişmanlık testinin cevabı (henüz sorulmadı/cevaplanmadıysa null).
+  final RegretAnswer? regret;
+
+  Transaction copyWith({RegretAnswer? regret}) => Transaction(
+        id: id,
+        amount: amount,
+        type: type,
+        categoryId: categoryId,
+        accountId: accountId,
+        date: date,
+        note: note,
+        mood: mood,
+        regret: regret ?? this.regret,
+      );
 
   bool get isExpense => type == TransactionType.expense;
 

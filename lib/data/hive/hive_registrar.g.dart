@@ -13,11 +13,14 @@ extension HiveRegistrar on HiveInterface {
     registerAdapter(BudgetAdapter());
     registerAdapter(CategoryAdapter());
     registerAdapter(MoodAdapter());
+    registerAdapter(RegretAnswerAdapter());
     registerAdapter(SavingsGoalAdapter());
     registerAdapter(SubscriptionAdapter());
     registerAdapter(TransactionAdapter());
     registerAdapter(TransactionTypeAdapter());
     registerAdapter(UserSettingsAdapter());
+    registerAdapter(WishItemAdapter());
+    registerAdapter(WishStatusAdapter());
   }
 }
 
@@ -29,10 +32,13 @@ extension IsolatedHiveRegistrar on IsolatedHiveInterface {
     registerAdapter(BudgetAdapter());
     registerAdapter(CategoryAdapter());
     registerAdapter(MoodAdapter());
+    registerAdapter(RegretAnswerAdapter());
     registerAdapter(SavingsGoalAdapter());
     registerAdapter(SubscriptionAdapter());
     registerAdapter(TransactionAdapter());
     registerAdapter(TransactionTypeAdapter());
     registerAdapter(UserSettingsAdapter());
+    registerAdapter(WishItemAdapter());
+    registerAdapter(WishStatusAdapter());
   }
 }

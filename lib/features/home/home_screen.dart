@@ -3,12 +3,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/constants/app_constants.dart';
+import '../../core/services/privacy.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../data/providers.dart';
 import '../transactions/widgets/transaction_tile.dart';
+import '../regret/regret_widgets.dart';
 import 'home_providers.dart';
+import 'widgets/cooling_summary_card.dart';
 import 'widgets/forecast_card.dart';
+import 'widgets/quick_entry_bar.dart';
 import 'widgets/health_score_card.dart';
 import 'widgets/subscription_radar_card.dart';
 
@@ -25,11 +29,16 @@ class HomeScreen extends ConsumerWidget {
     final wrap = ref.watch(monthlyWrapProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text(AppConstants.appName)),
+      appBar: AppBar(
+        title: const Text(AppConstants.appName),
+        actions: const [PrivacyToggleButton(), SizedBox(width: 4)],
+      ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
           _StreakBadge(streak: streak),
+          const SizedBox(height: 12),
+          const QuickEntryBar(),
           const SizedBox(height: 12),
           const HealthScoreCard(),
           const SizedBox(height: 12),
@@ -85,6 +94,8 @@ class HomeScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 12),
+          const PendingRegretsCard(),
+          const CoolingSummaryCard(),
           const ForecastCard(),
           const SizedBox(height: 12),
           const SubscriptionRadarCard(),
@@ -124,12 +135,15 @@ class HomeScreen extends ConsumerWidget {
           const SizedBox(height: 80),
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        heroTag: 'home_fab',
-        onPressed: () => context.push('/transaction/new'),
-        icon: const Icon(Icons.add_rounded),
-        label: const Text('İşlem ekle'),
-      ),
+      // Klavye açıkken (hızlı giriş) Kaydet düğmesinin üstüne binmesin.
+      floatingActionButton: MediaQuery.viewInsetsOf(context).bottom > 0
+          ? null
+          : FloatingActionButton.extended(
+              heroTag: 'home_fab',
+              onPressed: () => context.push('/transaction/new'),
+              icon: const Icon(Icons.add_rounded),
+              label: const Text('İşlem ekle'),
+            ),
     );
   }
 }
