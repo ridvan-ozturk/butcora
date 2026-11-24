@@ -46,7 +46,8 @@ void main() {
       await tester.tap(find.text('Atla'));
       await Future<void>.delayed(const Duration(milliseconds: 500));
     });
-    await tester.pumpAndSettle();
+    // Ana Sayfa'daki ağaç sürekli salındığı için pumpAndSettle bitmez.
+    await tester.pump(const Duration(seconds: 2));
 
     expect(db.settings.get().onboardingDone, isTrue);
     expect(db.accounts.getAll(), hasLength(3));
@@ -55,7 +56,7 @@ void main() {
     expect(find.textContaining('gün üst üste kayıt'), findsOneWidget);
 
     await tester.tap(find.text('Daha Fazla'));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 1));
     expect(find.text('Abonelik Radarı'), findsOneWidget);
   });
 }

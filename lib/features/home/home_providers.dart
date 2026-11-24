@@ -4,6 +4,7 @@ import '../../core/logic/health_score.dart';
 import '../../core/logic/month_end_forecast.dart';
 import '../../core/logic/monthly_wrap.dart';
 import '../../core/logic/streak.dart';
+import '../../core/logic/tree_logic.dart';
 import '../../data/calculations.dart';
 import '../../data/providers.dart';
 
@@ -24,6 +25,14 @@ final healthScoreProvider = Provider<HealthScore>((ref) {
       for (final c in ref.watch(categoriesProvider)) c.id: c.name,
     },
     now: DateTime.now(),
+  );
+});
+
+/// BUTCORA ağacının görünüşü (skor + kumbara hedefleri).
+final treeStateProvider = Provider<TreeState>((ref) {
+  return computeTreeState(
+    score: ref.watch(healthScoreProvider).score,
+    goals: ref.watch(goalsProvider),
   );
 });
 
