@@ -18,13 +18,13 @@
 | 2 | 0:25 | Ağaca dokun → **"Ağacın neden böyle?"** → kapat | "Ağaç bana neden böyle olduğunu ve onu nasıl büyüteceğimi söylüyor." |
 | 3 | 0:45 | **Hızlı giriş** satırına `kahve 85 dün stresli` yaz → önizleme → **Kaydet** | "Kayıt girmek 3 saniye: tek satır yazıyorum. Tutarı, kategoriyi, dünü ve duygumu internetsiz anlıyor, kaydetmeden önce gösteriyor." |
 | 4 | 1:10 | Telefonu **salla** → tutarlar ₺••• → tekrar salla | "Toplu taşımada biri ekrana baksa, telefonu sallamam yeterli; bütün tutarlar gizleniyor. Tekrar salladığımda geri geliyor." |
-| 5 | 1:35 | **Soğuma Odası** kartı → Kablosuz kulaklık → **Karar ver** → **Vazgeçtim** (Yaz Tatili) | "Canım bir şey çektiğinde hemen almıyorum; buraya bırakıyorum. Süre dolunca soruyor. Vazgeçtim: bu para tatil hedefime gitti. Bu oda bana şimdiye kadar 8 bin lira kurtardı." |
+| 5 | 1:35 | **Soğuma Odası** kartı → Kablosuz kulaklık → **Karar ver** → **🏖️ Yaz Tatili** çipini seç → **Vazgeçtim** | "Canım bir şey çektiğinde hemen almıyorum; buraya bırakıyorum. Süre dolunca soruyor. Vazgeçtim: bu para tatil hedefime gitti. Bu oda bana şimdiye kadar 8 bin lira kurtardı." |
 | 6 | 2:15 | Ana Sayfa → **Bekleyen değerlendirmeler** → Gece siparişi: **👎 Pişmanım** | "Büyük harcamalardan 3 gün sonra 'memnun musun?' diye soruyor." |
-| 7 | 2:35 | **İstatistik** → aşağı kaydır → **Duygu analizi + Pişmanlık analizi** | "Cevaplar birikince kendimle ilgili gerçeği görüyorum: stresliyken daha çok harcıyorum ve stresliyken yaptığım harcamaların çoğundan pişman oluyorum." |
+| 7 | 2:35 | **İstatistik** → aşağı kaydır → **Duygu analizi + Pişmanlık analizi** | "Cevaplar birikince kendimle ilgili gerçeği görüyorum: stresliyken nötr günlerime göre yaklaşık %50 daha fazla harcıyorum ve stresliyken yaptığım harcamaların çoğundan pişman oluyorum." |
 | 8 | 3:10 | Daha Fazla → **Ya Olsaydı?** → Spor Salonu'nu kapat, Market'i %30 azalt | "Peki ne değiştirmeliyim? Spor salonunu iptal edip markette %30 tasarruf etsem yılda ne kadar biriktireceğimi, hedeflerime kaç gün erken ulaşacağımı, skorumun nasıl yükseleceğini anında görüyorum." |
 | 9 | 3:40 | **"Bu senaryoyla 10 yıl sonrasını gör"** | "Gelecekteki Ben: bu küçük değişiklik 10 yılda yüz binlerce liraya dönüşüyor." |
 | 10 | 4:05 | Ana Sayfa → **🎁 Kasım Özetin hazır** → 3-4 kart geç → **Paylaş**'ı göster | "Ay sonunda Instagram hikâyesi gibi bir özet geliyor: en çok nereye harcadım, en pahalı duygum ne oldu, Aralık için ne yapmalıyım. Tek dokunuşla paylaşılabiliyor." |
-| 11 | 4:40 | Kapanış | "Hepsi tamamen çevrimdışı; veriler sadece telefonda. Hesaplamaların tamamı saf Dart fonksiyonlarında ve 134 birim testiyle doğrulanıyor." |
+| 11 | 4:40 | Kapanış | "Hepsi tamamen çevrimdışı; veriler sadece telefonda. Hesaplamaların tamamı saf Dart fonksiyonlarında ve 135 birim testiyle doğrulanıyor." |
 
 > **Süre sıkışırsa:** 2. ve 9. adımı atla. **Salla-Gizle çalışmazsa** (ör. masada sallamak zor): Ana Sayfa'daki 👁 göz düğmesine dokun.
 
@@ -51,4 +51,4 @@ Hayır, internet gerektirmeyen kural tabanlı bir ayrıştırıcı. Metni kelime
 Yerçekimi çıkarılmış ivme 1,4 g'yi geçen en az 3 güçlü tepe, 0,9 saniye içinde gelmeli. Tek bir darbe (masaya bırakma) ya da yürüme bu koşulu sağlamıyor. Bir sallamadan sonra 1,5 saniye yeni sallama sayılmıyor. Bu mantık da saf Dart'ta ve testli.
 
 **7. Mimari neden böyle?**
-Hesaplamaları widget'lardan ayırıp `lib/core/logic` altında Flutter'a bağımlı olmayan saf Dart fonksiyonları olarak yazdık; bu sayede 134 birim testiyle sınır durumları dahil test ediliyor. Riverpod ile bir işlem kaydedilince bakiye, skor, ağaç, tahmin ve widget otomatik güncelleniyor.
+Hesaplamaları widget'lardan ayırıp `lib/core/logic` altında Flutter'a bağımlı olmayan saf Dart fonksiyonları olarak yazdık; bu sayede 135 birim testiyle sınır durumları dahil test ediliyor. Riverpod ile bir işlem kaydedilince bakiye, skor, ağaç, tahmin ve widget otomatik güncelleniyor.

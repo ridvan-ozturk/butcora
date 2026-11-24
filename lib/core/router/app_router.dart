@@ -6,6 +6,7 @@ import '../../features/accounts/accounts_screen.dart';
 import '../../features/budgets/budgets_screen.dart';
 import '../../features/categories/categories_screen.dart';
 import '../../features/cooling/cooling_screen.dart';
+import '../../core/logic/what_if.dart';
 import '../../features/future/future_screen.dart';
 import '../../features/goals/goals_screen.dart';
 import '../../features/home/home_screen.dart';
@@ -99,9 +100,14 @@ final _routes = <RouteBase>[
     ),
     GoRoute(
       path: '/future',
-      builder: (_, state) => FutureScreen(
-        extraMonthlySaving: state.extra is double ? state.extra! as double : 0,
-      ),
+      builder: (_, state) {
+        // extra: Ya Olsaydı? senaryosu (aylık tasarruf, kapatılan abonelikler).
+        final scenario = state.extra is WhatIfScenario ? state.extra! as WhatIfScenario : null;
+        return FutureScreen(
+          extraMonthlySaving: scenario?.monthlySaving ?? 0,
+          cancelledSubscriptionIds: scenario?.cancelledSubscriptionIds ?? const {},
+        );
+      },
     ),
     GoRoute(
       path: '/what-if',

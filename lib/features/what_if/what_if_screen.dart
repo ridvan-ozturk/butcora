@@ -79,7 +79,13 @@ class _WhatIfScreenState extends ConsumerState<WhatIfScreen> {
                       ),
                       const SizedBox(height: 8),
                       OutlinedButton.icon(
-                        onPressed: () => context.push('/future', extra: result.monthlySaving),
+                        onPressed: () => context.push(
+                          '/future',
+                          extra: WhatIfScenario(
+                            monthlySaving: result.monthlySaving,
+                            cancelledSubscriptionIds: {..._disabled},
+                          ),
+                        ),
                         icon: const Text('🔭'),
                         label: Text(result.hasChange
                             ? 'Bu senaryoyla 10 yıl sonrasını gör'

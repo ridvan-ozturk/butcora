@@ -110,4 +110,7 @@ Açık ve koyu tema, köşeler yuvarlak (16), kartlar sade, font "Poppins".
 - Tutar + "-lik" ekini elle yazma (sayının okunuşuna göre değişir); cümleyi ekten kaçınarak kur.
 - Ekran görüntüleri: Samsung demo modunda saat/pil değişmiyor; `docs/screenshots` üst çubuğu Pillow ile
   12:00/pil dolu olarak yeniden çizildi. Bildirim (WhatsApp vb.) düşen görüntüyü kullanma.
+- Demo verisinde duygu anlatısı STRES üzerine kurulu (sunum notu buna dayanır): içgörü "Stresliyken … %48 daha
+  fazla", pişmanlık "Stresliyken … %60'ından". Seed'deki duygu/pişmanlık etiketlerini değiştirirsen
+  docs/SUNUM.md 7. adımı ve README örneklerini yeniden kontrol et.
 

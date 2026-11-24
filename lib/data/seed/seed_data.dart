@@ -142,7 +142,7 @@ class SeedData {
     add(_lastMonthEnd(4, 19), 'cat_market', 'acc_card', 1380.60, note: 'Aylık büyük alışveriş', regret: RegretAnswer.unsure);
     add(_lastMonthEnd(3, 21), 'cat_food', 'acc_card', 890, note: 'Arkadaşlarla yemek', mood: Mood.happy, regret: RegretAnswer.worth);
     add(_lastMonthEnd(2), 'cat_subs', 'acc_card', 99.99, note: 'Müzik Uygulaması');
-    add(_lastMonthEnd(1, 15), 'cat_fun', 'acc_card', 2900, note: 'Hafta sonu kaçamağı', mood: Mood.happy, regret: RegretAnswer.unsure);
+    add(_lastMonthEnd(1, 15), 'cat_fun', 'acc_card', 2900, note: 'Hafta sonu kaçamağı', mood: Mood.stressed, regret: RegretAnswer.unsure);
     add(_lastMonthEnd(0, 22), 'cat_clothes', 'acc_card', 1100, note: 'Ceket', mood: Mood.sad, regret: RegretAnswer.regret);
 
     // Pişmanlık testi: 3 günü dolmuş büyük harcamalar cevaplanmış; 20'sindeki
