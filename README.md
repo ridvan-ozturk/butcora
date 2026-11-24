@@ -20,8 +20,8 @@ Türkçe arayüzlü, tamamen çevrimdışı çalışan kişisel bütçe uygulama
 
 | Özellik | Ne yapar? |
 |---|---|
-| 😊 **Duygu Analizi** | Her gidere isteğe bağlı bir duygu (😊😐😢😡) eklenir. Gerçek veriden içgörü çıkar: "Stresliyken ortalama %40 daha fazla harcıyorsun." |
-| 😬 **Pişmanlık Testi** | Eşiğin (varsayılan ₺500) üstündeki harcamalardan 3 gün sonra "memnun musun?" diye sorar: 👍 Değdi / 😐 Kararsızım / 👎 Pişmanım. Kategori ve duygu başına pişmanlık oranı: "Giyim harcamalarının %67'sinden pişman oluyorsun", "Stresliyken yaptığın harcamaların %75'inden pişmansın." |
+| 😊 **Duygu Analizi** | Her gidere isteğe bağlı bir duygu (😊😐😢😡) eklenir. Gerçek veriden içgörü çıkar: "Stresliyken nötr olduğun zamanlara göre ortalama %48 daha fazla harcıyorsun." |
+| 😬 **Pişmanlık Testi** | Eşiğin (varsayılan ₺500) üstündeki harcamalardan 3 gün sonra "memnun musun?" diye sorar: 👍 Değdi / 😐 Kararsızım / 👎 Pişmanım. Kategori ve duygu başına pişmanlık oranı: "Giyim harcamalarının %67'sinden pişman oluyorsun", "Stresliyken yaptığın harcamaların %60'ından pişmansın." |
 | ⏱ **Emek Saati** | Harcamayı paraya değil zamana çevirir: tutar yazılırken "⏱ = 3 sa 20 dk çalışma" görünür. |
 
 ### 🧊 Dürtüyü yavaşlat
@@ -206,7 +206,7 @@ flutter build apk --release
 flutter test
 ```
 
-**Sonuç: 134 test, hepsi geçiyor** (`+134: All tests passed!`)
+**Sonuç: 135 test, hepsi geçiyor** (`+135: All tests passed!`)
 
 | Dosya | Kapsam | Test |
 |---|---|---:|
@@ -226,7 +226,7 @@ flutter test
 | `test/logic/reminders_test.dart` | abonelik/soğuma/pişmanlık bildirimleri, geçmiş ve kararı verilenler hariç, kimlik çakışması | 4 |
 | `test/logic/shake_detector_test.dart` | eşik altı, tek darbe, 3 tepe, pencere, bekleme süresi | 6 |
 | `test/logic/tree_logic_test.dart` | evre sınırları (40/70), yaprak ve çiçek, meyveler, açıklama | 5 |
-| `test/logic/future_projection_test.dart` | 90 gün ortalaması, 1/5/10 yıl, hedef sırası, senaryo, ay sonu | 6 |
+| `test/logic/future_projection_test.dart` | 90 gün ortalaması, 1/5/10 yıl, hedef sırası, senaryo (kapatılan abonelik maliyetten düşer), ay sonu | 7 |
 | `test/widget_test.dart` | onboarding → demo verisi → Ana Sayfa akışı | 1 |
 
 ---
