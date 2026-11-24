@@ -25,6 +25,9 @@ Türkçe arayüzlü, tamamen çevrimdışı çalışan kişisel bütçe uygulama
 | 🐷 **Kumbara** | Emojili birikim hedefleri. "Günde ₺54,79 ayırmalısın" hesabı yapar, hedefe ulaşınca konfeti patlar. |
 | 📉 **Ay Sonu Tahmini** | Bu ayın günlük ortalama harcamasıyla ayı kaç ₺ artıda ya da ekside kapatacağını tahmin eder: yeşil "Rahatsın", turuncu "Dikkat", kırmızı "Ay sonunda ₺X eksidesin". |
 | 🔥 **Kayıt serisi** | Ana Sayfa'da "🔥 3 gün üst üste kayıt" rozeti; kayıt alışkanlığını oyunlaştırır. |
+| 🎁 **Aylık Özet (Wrapped)** | "Kasım Özetin hazır" kartına dokununca Instagram hikâyesi gibi otomatik ilerleyen 8 kart açılır: toplam harcama, en çok harcanan kategori, emek saati karşılığı, en pahalı duygu, en çok harcanan gün, abonelik yükü, sağlık skoru ve gelecek ay için kişisel tavsiye. Rakamlar sayarak artar, son kart PNG olarak paylaşılır. |
+| 📱 **Ana ekran widget'ı** | Android ana ekranında sağlık skoru ve bugünkü harcama; "+ Ekle" uygulamayı doğrudan işlem ekleme ekranında açar. Veri değiştikçe kendiliğinden güncellenir. |
+| 🧪 **Ya Olsaydı? simülatörü** | Abonelikleri kapatıp kategorileri "%X azaltarak" senaryo kurarsın; aylık/yıllık tasarruf, emek saati karşılığı, Kumbara hedeflerine kaç gün erken ulaşacağın ve sağlık skorunun nasıl değişeceği (ör. "69 → 84") canlı görünür. Hiçbir veri değişmez. |
 
 ## Ekran Görüntüleri
 
@@ -33,8 +36,14 @@ Türkçe arayüzlü, tamamen çevrimdışı çalışan kişisel bütçe uygulama
 | <img src="docs/screenshots/00_onboarding.png" width="220"> | <img src="docs/screenshots/01_ana_sayfa.png" width="220"> | <img src="docs/screenshots/02_islem_ekle.png" width="220"> |
 | **Sağlık Skoru Dökümü** | **Duygu Analizi** | **Abonelik Radarı** |
 | <img src="docs/screenshots/05_saglik_skoru.png" width="220"> | <img src="docs/screenshots/03_duygu_analizi.png" width="220"> | <img src="docs/screenshots/04_abonelik_radari.png" width="220"> |
-| **Kumbara** | | |
-| <img src="docs/screenshots/06_kumbara.png" width="220"> | | |
+| **Kumbara** | **Ya Olsaydı? Simülatörü** | **Aylık Özet: Toplam** |
+| <img src="docs/screenshots/06_kumbara.png" width="220"> | <img src="docs/screenshots/10_ya_olsaydi.png" width="220"> | <img src="docs/screenshots/07_ozet_toplam.png" width="220"> |
+| **Aylık Özet: Duygu** | **Aylık Özet: Tavsiye ve Paylaş** | |
+| <img src="docs/screenshots/08_ozet_duygu.png" width="220"> | <img src="docs/screenshots/09_ozet_tavsiye.png" width="220"> | |
+
+### Ana ekran widget'ını ekleme (Android)
+
+Ana ekranda boş bir yere basılı tut → **Widget'lar** → listeden **BUTCORA**'yı bul → 4×2 widget'ı sürükleyip bırak. Widget, uygulama açıldığında ve her kayıttan sonra güncellenir.
 
 ## Temel Özellikler
 
@@ -57,6 +66,7 @@ Türkçe arayüzlü, tamamen çevrimdışı çalışan kişisel bütçe uygulama
 | Bildirimler | `flutter_local_notifications` + `timezone` |
 | Yönlendirme | `go_router` (alt menü için `StatefulShellRoute`) |
 | Biçimlendirme | `intl` (tr_TR) |
+| Ana ekran widget'ı | `home_widget` (Kotlin `AppWidgetProvider` + RemoteViews) |
 | Diğer | `share_plus`, `confetti`, `flutter_launcher_icons`, `flutter_native_splash` |
 
 ## Mimari
@@ -70,8 +80,9 @@ lib/
 │   │   ├── health_score.dart        month_end_forecast.dart
 │   │   ├── labor_time.dart          mood_insight.dart
 │   │   ├── subscription_logic.dart  savings_logic.dart
-│   │   └── streak.dart  csv_export.dart  date_utils.dart
-│   ├── services/     # bildirim servisi
+│   │   ├── monthly_wrap.dart        what_if.dart
+│   │   └── widget_data.dart  streak.dart  csv_export.dart  date_utils.dart
+│   ├── services/     # bildirim ve ana ekran widget'ı servisleri
 │   ├── router/       # go_router + onboarding yönlendirmesi
 │   └── theme/  constants/  utils/  widgets/
 ├── data/
@@ -82,7 +93,8 @@ lib/
 │   ├── local_database.dart
 │   └── providers.dart
 └── features/         # home, transactions, stats, budgets, subscriptions, goals,
-                      # accounts, categories, settings, onboarding, more, shell
+                      # accounts, categories, settings, onboarding, more, shell,
+                      # wrapped (Aylık Özet), what_if (simülatör)
 ```
 
 ### Veri akışı
@@ -130,6 +142,8 @@ ay sonu net      = bu ayın geliri − tahmini gider
 - **Emek Saati:** `dakika = tutar / saatlik ücret × 60` (ücret 0 veya boşsa gösterilmez)
 - **Duygu içgörüsü:** Son 90 gün. Taban "Nötr" ortalamasıdır (en az 2 işlem); yoksa etiketsiz + nötr giderlerin ortalaması. En yüksek ortalamalı duygu (en az 2 işlem) `ortalama / taban − 1` ile karşılaştırılır; %10'dan küçük fark "belirgin değil" sayılır. En az 4 etiketli işlem gerekir.
 - **Kumbara:** `günlük tutar = (hedef − biriken) / kalan gün`
+- **Ya Olsaydı?:** Kategori temeli son 30 günün harcamasıdır (abonelik kategorisi hariç, iki kez sayılmasın). `aylık tasarruf = Σ kapatılan aboneliklerin aylık maliyeti + Σ (kategori temeli × azaltma oranı)`. Skor, senaryo uygulanmış kopya veriyle yeniden hesaplanır (kapatılan aboneliğin ödemeleri çıkarılır, azaltılan kategorilerin giderleri küçültülür). Kumbara: `yeni süre = kalan / (mevcut günlük hız + aylık tasarruf / 30)`.
+- **Aylık Özet:** En pahalı duygu, ortalaması en yüksek ve en az 2 işlemi olan duygudur. Tavsiye önceliği: kullanılmayan abonelik → gelirden fazla harcama → en büyük kategoriyi %10 azaltma.
 - **Abonelik yenileme:** Ödeme günü geçmiş her dönem için gider işlemi oluşur, tarih 1 ay (yıllıkta 12 ay) ileri alınır; 31 Ocak → 28 Şubat gibi ay sonu korunur.
 
 ## Kurulum
@@ -158,7 +172,7 @@ flutter build apk --release
 flutter test
 ```
 
-**Sonuç: 58 test, hepsi geçiyor** (`+58: All tests passed!`)
+**Sonuç: 77 test, hepsi geçiyor** (`+77: All tests passed!`)
 
 | Dosya | Kapsam | Test |
 |---|---|---:|
@@ -169,6 +183,9 @@ flutter test
 | `test/logic/subscription_logic_test.dart` | toplamlar, 30 gün kuralı, yenileme, kaçırılan dönemler, yıllık, 31 Ocak → Şubat | 11 |
 | `test/logic/streak_savings_test.dart` | kayıt serisi (boş, kırılma, ay geçişi), Kumbara günlük tutarı ve konfeti koşulu | 10 |
 | `test/logic/csv_date_test.dart` | CSV biçimi, tarih yardımcıları (artık yıl) | 5 |
+| `test/logic/what_if_test.dart` | boş veri, tasarruf ve emek saati, skor iyileşmesi, abonelik ödemesi eşleşmesi, Kumbara erken bitiş, tarihsiz hedef | 9 |
+| `test/logic/monthly_wrap_test.dart` | boş veri, en çok kategori/gün, en pahalı duygu (≥2 işlem), ücret 0, tavsiye öncelikleri, Aralık → Ocak | 7 |
+| `test/logic/widget_data_test.dart` | bugünkü harcama, boş veri, gece yarısı sınırı | 3 |
 | `test/widget_test.dart` | onboarding → demo verisi → Ana Sayfa akışı | 1 |
 
 ---

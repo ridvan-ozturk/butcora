@@ -48,6 +48,12 @@ class MoreScreen extends StatelessWidget {
                 subtitle: 'Birikim hedeflerin',
                 onTap: () => context.push('/goals'),
               ),
+              _MenuItem(
+                icon: Icons.science_rounded,
+                title: 'Ya Olsaydı?',
+                subtitle: 'Tasarruf simülatörü',
+                onTap: () => context.push('/what-if'),
+              ),
             ],
           ),
           const SizedBox(height: 16),

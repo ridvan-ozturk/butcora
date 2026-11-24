@@ -22,6 +22,7 @@ class HomeScreen extends ConsumerWidget {
     final summary = ref.watch(currentMonthSummaryProvider);
     final recent = ref.watch(transactionsProvider).take(5).toList();
     final streak = ref.watch(recordStreakProvider);
+    final wrap = ref.watch(monthlyWrapProvider);
 
     return Scaffold(
       appBar: AppBar(title: const Text(AppConstants.appName)),
@@ -32,6 +33,10 @@ class HomeScreen extends ConsumerWidget {
           const SizedBox(height: 12),
           const HealthScoreCard(),
           const SizedBox(height: 12),
+          if (wrap.hasEnoughData) ...[
+            _WrappedCard(monthLabel: wrap.monthLabel),
+            const SizedBox(height: 12),
+          ],
           Card(
             color: AppColors.primary,
             child: Padding(
@@ -124,6 +129,60 @@ class HomeScreen extends ConsumerWidget {
         onPressed: () => context.push('/transaction/new'),
         icon: const Icon(Icons.add_rounded),
         label: const Text('İşlem ekle'),
+      ),
+    );
+  }
+}
+
+/// "🎁 Kasım Özetin hazır" kartı.
+class _WrappedCard extends StatelessWidget {
+  const _WrappedCard({required this.monthLabel});
+
+  final String monthLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return Material(
+      borderRadius: BorderRadius.circular(AppConstants.radius),
+      clipBehavior: Clip.antiAlias,
+      child: Ink(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            colors: [Color(0xFF6366F1), Color(0xFFEC4899), AppColors.accent],
+          ),
+        ),
+        child: InkWell(
+          onTap: () => context.push('/wrapped'),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Row(
+              children: [
+                const Text('🎁', style: TextStyle(fontSize: 32)),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '$monthLabel Özetin hazır',
+                        style: textTheme.titleMedium?.copyWith(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      Text(
+                        'Ayın hikâyesini izle ve paylaş',
+                        style: textTheme.bodySmall?.copyWith(color: Colors.white70),
+                      ),
+                    ],
+                  ),
+                ),
+                const Icon(Icons.play_circle_fill_rounded, color: Colors.white, size: 32),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
