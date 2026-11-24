@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/constants/app_constants.dart';
+import '../../core/services/privacy.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../data/providers.dart';
@@ -27,7 +28,10 @@ class HomeScreen extends ConsumerWidget {
     final wrap = ref.watch(monthlyWrapProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text(AppConstants.appName)),
+      appBar: AppBar(
+        title: const Text(AppConstants.appName),
+        actions: const [PrivacyToggleButton(), SizedBox(width: 4)],
+      ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [

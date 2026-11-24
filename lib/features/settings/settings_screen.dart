@@ -152,6 +152,19 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ),
           ),
           const SizedBox(height: 16),
+          Card(
+            child: SwitchListTile(
+              secondary: const Text('📳', style: TextStyle(fontSize: 24)),
+              title: const Text('Salla-Gizle'),
+              subtitle: const Text('Telefonu salla, tüm tutarlar ₺••• olsun. Tekrar salla, geri gelsin.'),
+              value: ref.watch(settingsProvider).shakeToHide,
+              onChanged: (v) {
+                final s = ref.read(settingsProvider);
+                ref.read(settingsProvider.notifier).update(s.copyWith(shakeToHide: v));
+              },
+            ),
+          ),
+          const SizedBox(height: 16),
           _Section(
             title: '😬 Pişmanlık testi',
             subtitle: 'Bu tutarın üstündeki harcamalarını 3 gün sonra "memnun musun?" '

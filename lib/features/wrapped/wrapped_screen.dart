@@ -530,7 +530,7 @@ class _AdviceStory extends StatelessWidget {
       emoji: '💡',
       kicker: '${wrap.nextMonthLabel} için tavsiye',
       main: Text(
-        wrap.advice,
+        maskAmounts(wrap.advice),
         style: Theme.of(context).textTheme.headlineSmall?.copyWith(
           color: _white,
           fontWeight: FontWeight.w600,

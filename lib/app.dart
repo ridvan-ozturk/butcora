@@ -10,6 +10,7 @@ import 'core/logic/widget_data.dart';
 import 'core/router/app_router.dart';
 import 'core/services/home_widget_service.dart';
 import 'core/services/notification_service.dart';
+import 'core/services/privacy.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/theme_mode_provider.dart';
 import 'data/providers.dart';
@@ -115,6 +116,12 @@ class _ButcoraAppState extends ConsumerState<ButcoraApp> with WidgetsBindingObse
       darkTheme: AppTheme.dark(),
       themeMode: ref.watch(themeModeProvider),
       routerConfig: ref.watch(routerProvider),
+      // Salla-Gizle: sallama algılama + gizleyince tüm ekranları yeniden çizme.
+      builder: (context, child) => PrivacyShell(
+        shakeEnabled: ref.watch(settingsProvider).shakeToHide &&
+            ref.watch(settingsProvider).onboardingDone,
+        child: child!,
+      ),
       locale: const Locale('tr', 'TR'),
       supportedLocales: const [Locale('tr', 'TR')],
       localizationsDelegates: const [

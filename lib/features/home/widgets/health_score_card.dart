@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/logic/health_score.dart';
 import '../../../core/logic/tree_logic.dart';
+import '../../../core/utils/formatters.dart';
 import '../home_providers.dart';
 import 'butcora_tree.dart';
 
@@ -143,7 +144,7 @@ class HealthScoreCard extends ConsumerWidget {
               for (final line in lines)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 8),
-                  child: Text(line, style: Theme.of(sheetContext).textTheme.bodyLarge),
+                  child: Text(maskAmounts(line), style: Theme.of(sheetContext).textTheme.bodyLarge),
                 ),
               const SizedBox(height: 8),
               OutlinedButton.icon(
@@ -232,7 +233,7 @@ class _Breakdown extends StatelessWidget {
             margin: const EdgeInsets.only(bottom: 8),
             child: ListTile(
               leading: const Text('💡', style: TextStyle(fontSize: 22)),
-              title: Text(tip, style: textTheme.bodyMedium),
+              title: Text(maskAmounts(tip), style: textTheme.bodyMedium),
             ),
           ),
       ],
