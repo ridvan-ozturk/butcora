@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/constants/app_constants.dart';
 import '../../core/utils/formatters.dart';
+import '../../core/widgets/empty_state.dart';
 import '../../data/providers.dart';
 import '../transactions/widgets/transaction_tile.dart';
 import 'home_providers.dart';
@@ -82,15 +83,35 @@ class HomeScreen extends ConsumerWidget {
               ),
             ],
           ),
-          Card(
-            clipBehavior: Clip.antiAlias,
-            child: Column(
-              children: [
-                for (final t in recent) TransactionTile(transaction: t),
-              ],
+          if (recent.isEmpty)
+            const Card(
+              child: EmptyState(
+                icon: Icons.receipt_long_rounded,
+                title: 'Henüz işlem yok',
+                message: 'Sağ alttaki + ile ilk işlemini ekle.',
+              ),
+            )
+          else
+            Card(
+              clipBehavior: Clip.antiAlias,
+              child: Column(
+                children: [
+                  for (final t in recent)
+                    TransactionTile(
+                      transaction: t,
+                      onTap: () => context.push('/transaction/${t.id}'),
+                    ),
+                ],
+              ),
             ),
-          ),
+          const SizedBox(height: 80),
         ],
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        heroTag: 'home_fab',
+        onPressed: () => context.push('/transaction/new'),
+        icon: const Icon(Icons.add_rounded),
+        label: const Text('İşlem ekle'),
       ),
     );
   }

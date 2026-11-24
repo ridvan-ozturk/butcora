@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/theme/theme_mode_provider.dart';
 import '../../data/providers.dart';
@@ -17,6 +18,32 @@ class MoreScreen extends ConsumerWidget {
         padding: const EdgeInsets.all(16),
         children: [
           Card(
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              children: [
+                _MenuTile(
+                  icon: Icons.account_balance_wallet_rounded,
+                  title: 'Hesaplar',
+                  subtitle: 'Nakit, banka ve kart hesapların',
+                  onTap: () => context.go('/more/accounts'),
+                ),
+                _MenuTile(
+                  icon: Icons.category_rounded,
+                  title: 'Kategoriler',
+                  subtitle: 'İkon ve renkleriyle gelir/gider kategorileri',
+                  onTap: () => context.go('/more/categories'),
+                ),
+                _MenuTile(
+                  icon: Icons.savings_rounded,
+                  title: 'Bütçeler',
+                  subtitle: 'Kategori başına aylık limitler',
+                  onTap: () => context.go('/more/budgets'),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          Card(
             child: Padding(
               padding: const EdgeInsets.all(16),
               child: Column(
@@ -25,22 +52,12 @@ class MoreScreen extends ConsumerWidget {
                   Text('Tema', style: Theme.of(context).textTheme.titleMedium),
                   const SizedBox(height: 12),
                   SegmentedButton<ThemeMode>(
+                    showSelectedIcon: false,
+                    // Büyük yazı boyutunda sığsın diye yalnızca metin.
                     segments: const [
-                      ButtonSegment(
-                        value: ThemeMode.light,
-                        icon: Icon(Icons.light_mode_rounded),
-                        label: Text('Açık'),
-                      ),
-                      ButtonSegment(
-                        value: ThemeMode.dark,
-                        icon: Icon(Icons.dark_mode_rounded),
-                        label: Text('Koyu'),
-                      ),
-                      ButtonSegment(
-                        value: ThemeMode.system,
-                        icon: Icon(Icons.brightness_auto_rounded),
-                        label: Text('Sistem'),
-                      ),
+                      ButtonSegment(value: ThemeMode.light, label: Text('Açık')),
+                      ButtonSegment(value: ThemeMode.dark, label: Text('Koyu')),
+                      ButtonSegment(value: ThemeMode.system, label: Text('Sistem')),
                     ],
                     selected: {themeMode},
                     onSelectionChanged: (s) {
@@ -56,6 +73,35 @@ class MoreScreen extends ConsumerWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _MenuTile extends StatelessWidget {
+  const _MenuTile({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return ListTile(
+      onTap: onTap,
+      leading: CircleAvatar(
+        backgroundColor: scheme.primary.withValues(alpha: 0.12),
+        child: Icon(icon, color: scheme.primary),
+      ),
+      title: Text(title),
+      subtitle: Text(subtitle),
+      trailing: const Icon(Icons.chevron_right_rounded),
     );
   }
 }

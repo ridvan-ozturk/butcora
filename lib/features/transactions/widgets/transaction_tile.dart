@@ -9,9 +9,10 @@ import '../../../data/models/transaction.dart';
 import '../../../data/providers.dart';
 
 class TransactionTile extends ConsumerWidget {
-  const TransactionTile({super.key, required this.transaction});
+  const TransactionTile({super.key, required this.transaction, this.onTap});
 
   final Transaction transaction;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -26,6 +27,7 @@ class TransactionTile extends ConsumerWidget {
     ].join(' · ');
 
     return ListTile(
+      onTap: onTap,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16),
       leading: CircleAvatar(
         backgroundColor: color.withValues(alpha: 0.15),

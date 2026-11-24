@@ -52,7 +52,10 @@ final accountsProvider =
 
 final categoriesProvider =
     NotifierProvider<RepositoryListNotifier<Category>, List<Category>>(
-  () => RepositoryListNotifier((db) => db.categories),
+  () => RepositoryListNotifier(
+    (db) => db.categories,
+    compare: (a, b) => a.name.compareTo(b.name),
+  ),
 );
 
 /// En yeni işlem en üstte.

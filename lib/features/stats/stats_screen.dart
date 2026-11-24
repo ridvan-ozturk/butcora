@@ -1,18 +1,410 @@
+import 'dart:math';
+
+import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../shell/placeholder_view.dart';
+import '../../core/constants/app_constants.dart';
+import '../../core/utils/formatters.dart';
+import '../../core/widgets/empty_state.dart';
+import '../../core/widgets/month_selector.dart';
+import '../../data/calculations.dart';
+import '../../data/models/category.dart';
+import '../../data/models/transaction.dart';
+import '../../data/providers.dart';
 
-class StatsScreen extends StatelessWidget {
+class StatsScreen extends ConsumerStatefulWidget {
   const StatsScreen({super.key});
 
   @override
+  ConsumerState<StatsScreen> createState() => _StatsScreenState();
+}
+
+class _StatsScreenState extends ConsumerState<StatsScreen> {
+  DateTime _month = monthStart(DateTime.now());
+
+  @override
   Widget build(BuildContext context) {
+    final transactions = ref.watch(transactionsProvider);
+    final categories = ref.watch(categoriesByIdProvider);
+    final totals = monthTotals(transactions, _month);
+    final byCategory = expensesByCategory(transactions, _month).entries.toList()
+      ..sort((a, b) => b.value.compareTo(a.value));
+
     return Scaffold(
       appBar: AppBar(title: const Text('İstatistik')),
-      body: const PlaceholderView(
-        icon: Icons.pie_chart_rounded,
-        text: 'Kategori dağılımı ve aylık grafikler burada olacak.',
+      body: transactions.isEmpty
+          ? const EmptyState(
+              icon: Icons.insights_rounded,
+              title: 'Grafikler için veri yok',
+              message: 'İşlem ekledikçe harcama dağılımın ve aylık trendin burada görünecek.',
+            )
+          : ListView(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
+              children: [
+                MonthSelector(
+                  month: _month,
+                  onChanged: (m) => setState(() => _month = m),
+                ),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _TotalTile(
+                        label: 'Gelir',
+                        amount: totals.income,
+                        color: AppColors.income,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: _TotalTile(
+                        label: 'Gider',
+                        amount: totals.expense,
+                        color: AppColors.expense,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: _TotalTile(
+                        label: 'Net',
+                        amount: totals.income - totals.expense,
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                _CategoryPieCard(entries: byCategory, categories: categories),
+                const SizedBox(height: 16),
+                _SixMonthBarCard(transactions: transactions, endMonth: _month),
+              ],
+            ),
+    );
+  }
+}
+
+class _TotalTile extends StatelessWidget {
+  const _TotalTile({required this.label, required this.amount, required this.color});
+
+  final String label;
+  final double amount;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(label, style: Theme.of(context).textTheme.bodySmall),
+            const SizedBox(height: 4),
+            FittedBox(
+              child: Text(
+                formatMoney(amount),
+                style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      color: color,
+                      fontWeight: FontWeight.w600,
+                    ),
+              ),
+            ),
+          ],
+        ),
       ),
+    );
+  }
+}
+
+// ------------------------------------------------------------ Pasta grafik
+
+class _CategoryPieCard extends StatefulWidget {
+  const _CategoryPieCard({required this.entries, required this.categories});
+
+  final List<MapEntry<String, double>> entries;
+  final Map<String, Category> categories;
+
+  @override
+  State<_CategoryPieCard> createState() => _CategoryPieCardState();
+}
+
+class _CategoryPieCardState extends State<_CategoryPieCard> {
+  int _touched = -1;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final total = widget.entries.fold(0.0, (s, e) => s + e.value);
+
+    Color colorOf(String id) =>
+        Color(widget.categories[id]?.colorValue ?? 0xFF64748B);
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Harcama dağılımı', style: textTheme.titleMedium),
+            if (widget.entries.isEmpty)
+              const SizedBox(
+                height: 200,
+                child: EmptyState(
+                  icon: Icons.pie_chart_outline_rounded,
+                  title: 'Bu ay gider yok',
+                ),
+              )
+            else ...[
+              SizedBox(
+                height: 220,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    PieChart(
+                      PieChartData(
+                        sectionsSpace: 2,
+                        centerSpaceRadius: 60,
+                        pieTouchData: PieTouchData(
+                          touchCallback: (event, response) {
+                            setState(() {
+                              _touched = event.isInterestedForInteractions
+                                  ? response?.touchedSection?.touchedSectionIndex ?? -1
+                                  : -1;
+                            });
+                          },
+                        ),
+                        sections: [
+                          for (var i = 0; i < widget.entries.length; i++)
+                            PieChartSectionData(
+                              value: widget.entries[i].value,
+                              color: colorOf(widget.entries[i].key),
+                              radius: i == _touched ? 46 : 38,
+                              showTitle: false,
+                            ),
+                        ],
+                      ),
+                    ),
+                    Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          _touched >= 0 && _touched < widget.entries.length
+                              ? widget.categories[widget.entries[_touched].key]?.name ?? ''
+                              : 'Toplam',
+                          style: textTheme.bodySmall,
+                        ),
+                        Text(
+                          formatMoney(
+                            _touched >= 0 && _touched < widget.entries.length
+                                ? widget.entries[_touched].value
+                                : total,
+                          ),
+                          style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 8),
+              for (final e in widget.entries)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: Row(
+                    children: [
+                      CircleAvatar(radius: 6, backgroundColor: colorOf(e.key)),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(widget.categories[e.key]?.name ?? 'Kategorisiz'),
+                      ),
+                      Text(
+                        '%${(e.value / total * 100).toStringAsFixed(0)}',
+                        style: textTheme.bodySmall,
+                      ),
+                      const SizedBox(width: 12),
+                      SizedBox(
+                        width: 110,
+                        child: Text(
+                          formatMoney(e.value),
+                          textAlign: TextAlign.end,
+                          style: const TextStyle(fontWeight: FontWeight.w500),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ----------------------------------------------------- 6 aylık sütun grafik
+
+class _SixMonthBarCard extends StatelessWidget {
+  const _SixMonthBarCard({required this.transactions, required this.endMonth});
+
+  final List<Transaction> transactions;
+  final DateTime endMonth;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+    final months = [
+      for (var i = 5; i >= 0; i--) DateTime(endMonth.year, endMonth.month - i),
+    ];
+    final totals = [for (final m in months) monthTotals(transactions, m)];
+    final maxValue = totals.fold(
+      0.0,
+      (m, t) => max(m, max(t.income, t.expense)),
+    );
+    // Eksen için yuvarlak aralık (1-2-5 x 10^n) ve ona göre üst sınır.
+    final interval = _niceInterval(maxValue <= 0 ? 1000 : maxValue / 4);
+    final maxY = (maxValue / interval).ceil().clamp(1, 100) * interval;
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Son 6 ay', style: textTheme.titleMedium),
+            const SizedBox(height: 4),
+            Row(
+              children: const [
+                _Legend(color: AppColors.income, label: 'Gelir'),
+                SizedBox(width: 16),
+                _Legend(color: AppColors.expense, label: 'Gider'),
+              ],
+            ),
+            const SizedBox(height: 16),
+            SizedBox(
+              height: 220,
+              child: BarChart(
+                BarChartData(
+                  maxY: maxY,
+                  alignment: BarChartAlignment.spaceAround,
+                  borderData: FlBorderData(show: false),
+                  gridData: FlGridData(
+                    drawVerticalLine: false,
+                    horizontalInterval: interval,
+                    getDrawingHorizontalLine: (_) => FlLine(
+                      color: scheme.outlineVariant.withValues(alpha: 0.4),
+                      strokeWidth: 1,
+                    ),
+                  ),
+                  barTouchData: BarTouchData(
+                    touchTooltipData: BarTouchTooltipData(
+                      getTooltipColor: (_) => scheme.inverseSurface,
+                      getTooltipItem: (group, groupIndex, rod, rodIndex) =>
+                          BarTooltipItem(
+                        formatMoney(rod.toY),
+                        TextStyle(color: scheme.onInverseSurface, fontSize: 12),
+                      ),
+                    ),
+                  ),
+                  titlesData: FlTitlesData(
+                    topTitles: const AxisTitles(),
+                    rightTitles: const AxisTitles(),
+                    leftTitles: AxisTitles(
+                      sideTitles: SideTitles(
+                        showTitles: true,
+                        reservedSize: 44,
+                        interval: interval,
+                        getTitlesWidget: (value, meta) => SideTitleWidget(
+                          meta: meta,
+                          child: FittedBox(
+                            child: Text(
+                              _axisLabel(value),
+                              style: textTheme.labelSmall,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    bottomTitles: AxisTitles(
+                      sideTitles: SideTitles(
+                        showTitles: true,
+                        // Varsayılan yükseklik "ğ", "y" gibi harflerin altını kesiyor.
+                        reservedSize: 36,
+                        getTitlesWidget: (value, meta) => SideTitleWidget(
+                          meta: meta,
+                          child: Text(
+                            formatMonthShort(months[value.toInt()]),
+                            style: textTheme.labelSmall,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  barGroups: [
+                    for (var i = 0; i < months.length; i++)
+                      BarChartGroupData(
+                        x: i,
+                        barsSpace: 4,
+                        barRods: [
+                          BarChartRodData(
+                            toY: totals[i].income,
+                            color: AppColors.income,
+                            width: 10,
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                          BarChartRodData(
+                            toY: totals[i].expense,
+                            color: AppColors.expense,
+                            width: 10,
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                        ],
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// 1, 2, 5, 10, 20, 50... dizisinden [raw]'a eşit veya büyük ilk değer.
+double _niceInterval(double raw) {
+  final magnitude = pow(10, (log(raw) / ln10).floor()).toDouble();
+  for (final step in [1, 2, 5, 10]) {
+    if (step * magnitude >= raw) return step * magnitude;
+  }
+  return 10 * magnitude;
+}
+
+/// Eksen etiketi: 40000 -> "40B", 1500000 -> "1,5M", 500 -> "500"
+String _axisLabel(double value) {
+  if (value >= 1000000) {
+    return '${(value / 1000000).toStringAsFixed(1).replaceAll('.0', '').replaceAll('.', ',')}M';
+  }
+  if (value >= 1000) {
+    return '${(value / 1000).toStringAsFixed(1).replaceAll('.0', '').replaceAll('.', ',')}B';
+  }
+  return value.toStringAsFixed(0);
+}
+
+class _Legend extends StatelessWidget {
+  const _Legend({required this.color, required this.label});
+
+  final Color color;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        CircleAvatar(radius: 5, backgroundColor: color),
+        const SizedBox(width: 6),
+        Text(label, style: Theme.of(context).textTheme.bodySmall),
+      ],
     );
   }
 }

@@ -162,11 +162,12 @@ class SeedData {
         );
 
     return [
-      budget('cat_market', 6000),
+      // Demo: Market ~%90 (turuncu), Giyim limiti aşıyor (kırmızı).
+      budget('cat_market', 4500),
       budget('cat_food', 3000),
       budget('cat_transport', 1500),
       budget('cat_fun', 1500),
-      budget('cat_clothes', 1500),
+      budget('cat_clothes', 1000),
     ];
   }
 

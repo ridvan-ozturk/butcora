@@ -26,8 +26,8 @@ extension MoodLabel on Mood {
   String get emoji => switch (this) {
         Mood.happy => '😊',
         Mood.neutral => '😐',
-        Mood.sad => '😔',
-        Mood.stressed => '😣',
+        Mood.sad => '😢',
+        Mood.stressed => '😡',
       };
 }
 
