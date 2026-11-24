@@ -13,6 +13,7 @@ extension HiveRegistrar on HiveInterface {
     registerAdapter(BudgetAdapter());
     registerAdapter(CategoryAdapter());
     registerAdapter(MoodAdapter());
+    registerAdapter(RegretAnswerAdapter());
     registerAdapter(SavingsGoalAdapter());
     registerAdapter(SubscriptionAdapter());
     registerAdapter(TransactionAdapter());
@@ -31,6 +32,7 @@ extension IsolatedHiveRegistrar on IsolatedHiveInterface {
     registerAdapter(BudgetAdapter());
     registerAdapter(CategoryAdapter());
     registerAdapter(MoodAdapter());
+    registerAdapter(RegretAnswerAdapter());
     registerAdapter(SavingsGoalAdapter());
     registerAdapter(SubscriptionAdapter());
     registerAdapter(TransactionAdapter());

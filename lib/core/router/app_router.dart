@@ -10,6 +10,7 @@ import '../../features/goals/goals_screen.dart';
 import '../../features/home/home_screen.dart';
 import '../../features/more/more_screen.dart';
 import '../../features/onboarding/onboarding_screen.dart';
+import '../../features/regret/regret_widgets.dart';
 import '../../features/shell/main_shell.dart';
 import '../../features/settings/settings_screen.dart';
 import '../../features/stats/stats_screen.dart';
@@ -86,6 +87,10 @@ final _routes = <RouteBase>[
     GoRoute(
       path: '/settings',
       builder: (_, _) => const SettingsScreen(),
+    ),
+    GoRoute(
+      path: '/regret',
+      builder: (_, _) => const RegretScreen(),
     ),
     GoRoute(
       path: '/cooling',

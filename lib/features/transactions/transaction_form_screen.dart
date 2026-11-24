@@ -89,6 +89,8 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
       note: note.isEmpty ? null : note,
       // Duygu etiketi yalnızca giderlerde anlamlı.
       mood: _type == TransactionType.expense ? _mood : null,
+      // Düzenlemede pişmanlık testi cevabı korunur.
+      regret: _type == TransactionType.expense ? _editing?.regret : null,
     );
     await ref.read(transactionsProvider.notifier).save(transaction);
     if (mounted) context.pop();

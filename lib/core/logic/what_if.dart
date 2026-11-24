@@ -127,6 +127,7 @@ WhatIfResult simulateWhatIf({
             date: t.date,
             note: t.note,
             mood: t.mood,
+            regret: t.regret,
           ));
   }
   final after = computeHealthScore(

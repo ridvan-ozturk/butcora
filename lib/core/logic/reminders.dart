@@ -70,12 +70,13 @@ List<Reminder> buildReminders({
 
   if (regretTimeOf != null) {
     for (final t in regretPending) {
-      final category = categoryNames[t.categoryId] ?? 'bir';
+      final category = categoryNames[t.categoryId] ?? 'Bu';
       list.add(Reminder(
         id: _id('regret', t.id),
         when: regretTimeOf(t),
         title: '😬 Pişmanlık testi',
-        body: '${_money.format(t.amount)}\'lik $category harcamandan memnun musun?',
+        // Tutara "-lik" eki getirilmez: ek sayının okunuşuna göre değişir.
+        body: '$category harcamandan (${_money.format(t.amount)}) memnun musun?',
         channel: ReminderChannel.regret,
         payload: '/regret',
       ));

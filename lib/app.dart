@@ -13,13 +13,18 @@ import 'core/services/notification_service.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/theme_mode_provider.dart';
 import 'data/providers.dart';
+import 'core/logic/regret_logic.dart';
 import 'features/home/home_providers.dart';
+import 'features/regret/regret_widgets.dart';
 
 /// Kurulacak tüm bildirimler.
 final remindersProvider = Provider<List<Reminder>>((ref) {
   return buildReminders(
     subscriptions: ref.watch(subscriptionsProvider),
     wishes: ref.watch(wishesProvider),
+    regretPending: ref.watch(upcomingRegretsProvider),
+    categoryNames: {for (final c in ref.watch(categoriesProvider)) c.id: c.name},
+    regretTimeOf: regretAskTime,
     now: DateTime.now(),
   );
 });

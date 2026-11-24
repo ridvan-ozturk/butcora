@@ -60,7 +60,7 @@ void main() {
       now: now,
     );
     expect(list.single.channel, ReminderChannel.regret);
-    expect(list.single.body, "₺850'lik Giyim harcamandan memnun musun?");
+    expect(list.single.body, 'Giyim harcamandan (₺850) memnun musun?');
     expect(list.single.payload, '/regret');
   });
 

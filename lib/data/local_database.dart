@@ -107,6 +107,8 @@ class LocalDatabase {
       hourlyWage: settings.hourlyWage,
       themeModeIndex: settings.themeModeIndex,
       onboardingDone: true,
+      regretThreshold: settings.regretThreshold,
+      shakeToHide: settings.shakeToHide,
     ));
     await seedDemo();
   }

@@ -26,5 +26,6 @@ import '../models/wish_item.dart';
   AdapterSpec<UserSettings>(),
   AdapterSpec<WishStatus>(),
   AdapterSpec<WishItem>(),
+  AdapterSpec<RegretAnswer>(),
 ])
 part 'hive_adapters.g.dart';

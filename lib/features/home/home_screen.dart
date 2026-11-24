@@ -7,6 +7,7 @@ import '../../core/utils/formatters.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../data/providers.dart';
 import '../transactions/widgets/transaction_tile.dart';
+import '../regret/regret_widgets.dart';
 import 'home_providers.dart';
 import 'widgets/cooling_summary_card.dart';
 import 'widgets/forecast_card.dart';
@@ -86,6 +87,7 @@ class HomeScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 12),
+          const PendingRegretsCard(),
           const CoolingSummaryCard(),
           const ForecastCard(),
           const SizedBox(height: 12),
