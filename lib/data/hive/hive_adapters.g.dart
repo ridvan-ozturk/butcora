@@ -526,3 +526,102 @@ class UserSettingsAdapter extends TypeAdapter<UserSettings> {
           runtimeType == other.runtimeType &&
           typeId == other.typeId;
 }
+
+class WishStatusAdapter extends TypeAdapter<WishStatus> {
+  @override
+  final typeId = 11;
+
+  @override
+  WishStatus read(BinaryReader reader) {
+    switch (reader.readByte()) {
+      case 0:
+        return WishStatus.cooling;
+      case 1:
+        return WishStatus.bought;
+      case 2:
+        return WishStatus.skipped;
+      default:
+        return WishStatus.cooling;
+    }
+  }
+
+  @override
+  void write(BinaryWriter writer, WishStatus obj) {
+    switch (obj) {
+      case WishStatus.cooling:
+        writer.writeByte(0);
+      case WishStatus.bought:
+        writer.writeByte(1);
+      case WishStatus.skipped:
+        writer.writeByte(2);
+    }
+  }
+
+  @override
+  int get hashCode => typeId.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is WishStatusAdapter &&
+          runtimeType == other.runtimeType &&
+          typeId == other.typeId;
+}
+
+class WishItemAdapter extends TypeAdapter<WishItem> {
+  @override
+  final typeId = 12;
+
+  @override
+  WishItem read(BinaryReader reader) {
+    final numOfFields = reader.readByte();
+    final fields = <int, dynamic>{
+      for (int i = 0; i < numOfFields; i++) reader.readByte(): reader.read(),
+    };
+    return WishItem(
+      id: fields[0] as String,
+      name: fields[1] as String,
+      amount: (fields[2] as num).toDouble(),
+      categoryId: fields[3] as String,
+      createdAt: fields[4] as DateTime,
+      coolingHours: (fields[5] as num).toInt(),
+      status: fields[6] == null ? WishStatus.cooling : fields[6] as WishStatus,
+      decidedAt: fields[7] as DateTime?,
+      rescuedToGoalId: fields[8] as String?,
+    );
+  }
+
+  @override
+  void write(BinaryWriter writer, WishItem obj) {
+    writer
+      ..writeByte(9)
+      ..writeByte(0)
+      ..write(obj.id)
+      ..writeByte(1)
+      ..write(obj.name)
+      ..writeByte(2)
+      ..write(obj.amount)
+      ..writeByte(3)
+      ..write(obj.categoryId)
+      ..writeByte(4)
+      ..write(obj.createdAt)
+      ..writeByte(5)
+      ..write(obj.coolingHours)
+      ..writeByte(6)
+      ..write(obj.status)
+      ..writeByte(7)
+      ..write(obj.decidedAt)
+      ..writeByte(8)
+      ..write(obj.rescuedToGoalId);
+  }
+
+  @override
+  int get hashCode => typeId.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is WishItemAdapter &&
+          runtimeType == other.runtimeType &&
+          typeId == other.typeId;
+}

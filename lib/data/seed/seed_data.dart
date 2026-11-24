@@ -6,6 +6,7 @@ import '../models/enums.dart';
 import '../models/savings_goal.dart';
 import '../models/subscription.dart';
 import '../models/transaction.dart';
+import '../models/wish_item.dart';
 
 /// İlk açılışta (onboarding sonrası) yüklenen demo verisi.
 ///
@@ -269,6 +270,51 @@ class SeedData {
           createdAt: _daysAgo(90),
           deadline: DateTime(now.year + 1, now.month, 1),
           emoji: '🛟',
+        ),
+      ];
+
+  // ------------------------------------------------------------ Soğuma Odası
+
+  List<WishItem> get wishes => [
+        // Süresi dolmuş: demoda "Aldım / Vazgeçtim" kararı gösterilir.
+        WishItem(
+          id: 'wish_headphones',
+          name: 'Kablosuz kulaklık',
+          amount: 2899,
+          categoryId: 'cat_fun',
+          createdAt: now.subtract(const Duration(hours: 26)),
+          coolingHours: 24,
+        ),
+        // Hâlâ soğuyor: geri sayım.
+        WishItem(
+          id: 'wish_sneakers',
+          name: 'Yeni spor ayakkabı',
+          amount: 3450,
+          categoryId: 'cat_clothes',
+          createdAt: now.subtract(const Duration(hours: 17)),
+          coolingHours: 72,
+        ),
+        // Daha önce vazgeçilenler: "₺X kurtardın" sayacı.
+        WishItem(
+          id: 'wish_watch',
+          name: 'Akıllı saat',
+          amount: 4200,
+          categoryId: 'cat_fun',
+          createdAt: now.subtract(const Duration(days: 20)),
+          coolingHours: 48,
+          status: WishStatus.skipped,
+          decidedAt: now.subtract(const Duration(days: 18)),
+          rescuedToGoalId: 'goal_holiday',
+        ),
+        WishItem(
+          id: 'wish_jacket',
+          name: 'İndirimli mont',
+          amount: 1650,
+          categoryId: 'cat_clothes',
+          createdAt: now.subtract(const Duration(days: 9)),
+          coolingHours: 24,
+          status: WishStatus.skipped,
+          decidedAt: now.subtract(const Duration(days: 8)),
         ),
       ];
 }

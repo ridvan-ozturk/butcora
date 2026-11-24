@@ -49,6 +49,12 @@ class MoreScreen extends StatelessWidget {
                 onTap: () => context.push('/goals'),
               ),
               _MenuItem(
+                icon: Icons.ac_unit_rounded,
+                title: 'Soğuma Odası',
+                subtitle: 'Almadan önce bekle',
+                onTap: () => context.push('/cooling'),
+              ),
+              _MenuItem(
                 icon: Icons.science_rounded,
                 title: 'Ya Olsaydı?',
                 subtitle: 'Tasarruf simülatörü',

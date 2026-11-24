@@ -8,6 +8,7 @@ import '../models/savings_goal.dart';
 import '../models/subscription.dart';
 import '../models/transaction.dart';
 import '../models/user_settings.dart';
+import '../models/wish_item.dart';
 
 // Adapter'lar `dart run build_runner build` ile üretilir.
 // Tip ID'leri hive_adapters.g.yaml'da sabitlenir; o dosyayı silme.
@@ -23,5 +24,7 @@ import '../models/user_settings.dart';
   AdapterSpec<Subscription>(),
   AdapterSpec<SavingsGoal>(),
   AdapterSpec<UserSettings>(),
+  AdapterSpec<WishStatus>(),
+  AdapterSpec<WishItem>(),
 ])
 part 'hive_adapters.g.dart';

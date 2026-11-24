@@ -18,6 +18,8 @@ extension HiveRegistrar on HiveInterface {
     registerAdapter(TransactionAdapter());
     registerAdapter(TransactionTypeAdapter());
     registerAdapter(UserSettingsAdapter());
+    registerAdapter(WishItemAdapter());
+    registerAdapter(WishStatusAdapter());
   }
 }
 
@@ -34,5 +36,7 @@ extension IsolatedHiveRegistrar on IsolatedHiveInterface {
     registerAdapter(TransactionAdapter());
     registerAdapter(TransactionTypeAdapter());
     registerAdapter(UserSettingsAdapter());
+    registerAdapter(WishItemAdapter());
+    registerAdapter(WishStatusAdapter());
   }
 }

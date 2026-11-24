@@ -1,14 +1,14 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
-import '../../data/models/subscription.dart';
-import '../logic/subscription_logic.dart';
-import '../utils/formatters.dart';
+import '../logic/reminders.dart';
 
-/// Yerel bildirimler: abonelik yenilemesinden 1 gün önce hatırlatma.
+/// Yerel bildirimler: abonelik yenilemesi, Soğuma Odası ve pişmanlık testi.
 class NotificationService {
   NotificationService._();
 
@@ -40,6 +40,10 @@ class NotificationService {
         settings: const InitializationSettings(
           android: AndroidInitializationSettings('@mipmap/ic_launcher'),
         ),
+        onDidReceiveNotificationResponse: (response) {
+          final payload = response.payload;
+          if (payload != null) _taps.add(payload);
+        },
       );
       _ready = true;
     } catch (e) {
@@ -56,25 +60,52 @@ class NotificationService {
     return await android?.requestNotificationsPermission() ?? false;
   }
 
-  /// Tüm hatırlatmaları silip aktif abonelikler için yeniden kurar.
-  Future<void> scheduleSubscriptionReminders(
-    Iterable<Subscription> subscriptions,
-    DateTime now,
-  ) async {
+  static const _channels = {
+    ReminderChannel.subscriptions: _details,
+    ReminderChannel.cooling: NotificationDetails(
+      android: AndroidNotificationDetails(
+        'cooling_room',
+        'Soğuma Odası',
+        channelDescription: 'Bir isteğin soğuma süresi dolunca sorar.',
+        importance: Importance.high,
+        priority: Priority.high,
+      ),
+    ),
+    ReminderChannel.regret: NotificationDetails(
+      android: AndroidNotificationDetails(
+        'regret_test',
+        'Pişmanlık testi',
+        channelDescription: 'Büyük harcamalardan 3 gün sonra memnun olup olmadığını sorar.',
+      ),
+    ),
+  };
+
+  /// Bildirime dokunulunca açılacak sayfalar (uygulama açıkken).
+  final _taps = StreamController<String>.broadcast();
+  Stream<String> get taps => _taps.stream;
+
+  /// Uygulama bir bildirime dokunularak açıldıysa o sayfa.
+  Future<String?> launchPayload() async {
+    if (!_ready) return null;
+    final details = await _plugin.getNotificationAppLaunchDetails();
+    if (details?.didNotificationLaunchApp != true) return null;
+    return details?.notificationResponse?.payload;
+  }
+
+  /// Tüm hatırlatmaları silip verilen listeyi yeniden kurar.
+  Future<void> scheduleAll(List<Reminder> reminders) async {
     if (!_ready) return;
     await _plugin.cancelAll();
-    for (final s in subscriptions.where((s) => s.isActive)) {
-      final when = reminderTimeFor(s);
-      if (!when.isAfter(now)) continue;
+    for (final r in reminders) {
       await _plugin.zonedSchedule(
-        id: s.id.hashCode & 0x7fffffff,
-        scheduledDate: tz.TZDateTime.from(when, tz.local),
-        notificationDetails: _details,
+        id: r.id,
+        scheduledDate: tz.TZDateTime.from(r.when, tz.local),
+        notificationDetails: _channels[r.channel]!,
         // Kesin alarm izni gerektirmeyen mod; birkaç dakika sapabilir.
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-        title: 'Yarın yenileniyor: ${s.name}',
-        body: '${formatMoney(s.amount)} hesabından çekilecek. '
-            'Hâlâ kullanıyor musun?',
+        title: r.title,
+        body: r.body,
+        payload: r.payload,
       );
     }
   }

@@ -34,10 +34,7 @@ Future<void> main() async {
 
   // İzin penceresi için ekranın açılmış olması gerekiyor.
   WidgetsBinding.instance.addPostFrameCallback((_) async {
+    // Hatırlatmalar ButcoraApp içindeki remindersProvider ile kurulur.
     await notifications.requestPermission();
-    await notifications.scheduleSubscriptionReminders(
-      db.subscriptions.getAll(),
-      DateTime.now(),
-    );
   });
 }

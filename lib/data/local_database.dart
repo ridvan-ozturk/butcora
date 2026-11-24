@@ -10,6 +10,7 @@ import 'models/savings_goal.dart';
 import 'models/subscription.dart';
 import 'models/transaction.dart';
 import 'models/user_settings.dart';
+import 'models/wish_item.dart';
 import 'repositories/hive_repository.dart';
 import 'repositories/settings_repository.dart';
 import 'seed/seed_data.dart';
@@ -24,6 +25,7 @@ class LocalDatabase {
     required this.budgets,
     required this.subscriptions,
     required this.goals,
+    required this.wishes,
     required this.settings,
   });
 
@@ -33,6 +35,7 @@ class LocalDatabase {
   final HiveRepository<Budget> budgets;
   final HiveRepository<Subscription> subscriptions;
   final HiveRepository<SavingsGoal> goals;
+  final HiveRepository<WishItem> wishes;
   final SettingsRepository settings;
 
   /// [path] yalnızca testlerde verilir; uygulamada Hive.initFlutter kullanılır.
@@ -53,6 +56,7 @@ class LocalDatabase {
       subscriptions:
           HiveRepository(await Hive.openBox('subscriptions'), (s) => s.id),
       goals: HiveRepository(await Hive.openBox('goals'), (g) => g.id),
+      wishes: HiveRepository(await Hive.openBox('wishes'), (w) => w.id),
       settings: SettingsRepository(await Hive.openBox('settings')),
     );
 
@@ -81,6 +85,7 @@ class LocalDatabase {
     await budgets.saveAll(seed.budgets);
     await subscriptions.saveAll(seed.subscriptions);
     await goals.saveAll(seed.goals);
+    await wishes.saveAll(seed.wishes);
     await this.settings.save(settings.copyWith(
       hourlyWage: settings.hourlyWage ?? seed.hourlyWage,
       hasSeeded: true,
@@ -96,6 +101,7 @@ class LocalDatabase {
     await budgets.box.clear();
     await subscriptions.box.clear();
     await goals.box.clear();
+    await wishes.box.clear();
     final settings = this.settings.get();
     await this.settings.save(UserSettings(
       hourlyWage: settings.hourlyWage,

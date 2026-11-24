@@ -8,6 +8,7 @@ import 'models/savings_goal.dart';
 import 'models/subscription.dart';
 import 'models/transaction.dart';
 import 'models/user_settings.dart';
+import 'models/wish_item.dart';
 import 'repositories/hive_repository.dart';
 
 /// main() içinde açılan veritabanı ile override edilir.
@@ -86,6 +87,15 @@ final goalsProvider =
   () => RepositoryListNotifier((db) => db.goals),
 );
 
+/// Soğuma Odası istekleri (yeni eklenen önce).
+final wishesProvider =
+    NotifierProvider<RepositoryListNotifier<WishItem>, List<WishItem>>(
+  () => RepositoryListNotifier(
+    (db) => db.wishes,
+    compare: (a, b) => b.createdAt.compareTo(a.createdAt),
+  ),
+);
+
 // ------------------------------------------------------------------ Ayarlar
 
 class SettingsNotifier extends Notifier<UserSettings> {
@@ -110,6 +120,7 @@ void reloadAllData(WidgetRef ref) {
   ref.invalidate(budgetsProvider);
   ref.invalidate(subscriptionsProvider);
   ref.invalidate(goalsProvider);
+  ref.invalidate(wishesProvider);
   ref.invalidate(settingsProvider);
 }
 
