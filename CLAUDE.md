@@ -84,3 +84,13 @@ Açık ve koyu tema, köşeler yuvarlak (16), kartlar sade, font "Poppins".
 - Provider'lar `lib/data/providers.dart` içinde: her liste için `RepositoryListNotifier` (save/delete),
   `settingsProvider`, türetilmiş `accountBalancesProvider`, `totalBalanceProvider`, `categoriesByIdProvider`.
 - İkonlar Hive'da string anahtar olarak saklanır (`AppIcons`), renkler `int` (ARGB).
+
+## EKSTRALAR (Aylık Özet, widget, simülatör)
+- Aylık Özet: `core/logic/monthly_wrap.dart` + `features/wrapped/`; hikâye ekranı `/wrapped`.
+- Ana ekran widget'ı: `home_widget`, Kotlin `ButcoraWidgetProvider` + `res/layout/butcora_widget.xml`.
+  Değerler `core/logic/widget_data.dart` (anahtarlar Kotlin ile aynı). "+ Ekle" -> `butcora://add`.
+  AndroidManifest'te `flutter_deeplinking_enabled=false`: yerleşik deep link aynı adresi router'a verip
+  "/"'a atıyordu; bağlantıları `HomeWidgetService` ile kendimiz işliyoruz. Geri açma.
+- Widget testinde home_widget kanalları mock'lanır (`test/widget_test.dart`).
+- Ya Olsaydı?: `core/logic/what_if.dart`, `/what-if`. Veriyi değiştirmez; kopya üzerinde skor yeniden hesaplanır.
+
