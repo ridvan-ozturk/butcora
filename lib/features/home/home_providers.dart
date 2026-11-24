@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/logic/health_score.dart';
 import '../../core/logic/month_end_forecast.dart';
+import '../../core/logic/monthly_wrap.dart';
 import '../../core/logic/streak.dart';
 import '../../data/calculations.dart';
 import '../../data/providers.dart';
@@ -23,6 +24,20 @@ final healthScoreProvider = Provider<HealthScore>((ref) {
       for (final c in ref.watch(categoriesProvider)) c.id: c.name,
     },
     now: DateTime.now(),
+  );
+});
+
+/// Bu ayın özeti (Wrapped).
+final monthlyWrapProvider = Provider<MonthlyWrap>((ref) {
+  final now = DateTime.now();
+  return computeMonthlyWrap(
+    transactions: ref.watch(transactionsProvider),
+    subscriptions: ref.watch(subscriptionsProvider),
+    categoryNames: {for (final c in ref.watch(categoriesProvider)) c.id: c.name},
+    hourlyWage: ref.watch(settingsProvider).hourlyWage,
+    healthScore: ref.watch(healthScoreProvider).score,
+    month: DateTime(now.year, now.month),
+    now: now,
   );
 });
 
