@@ -94,3 +94,20 @@ Açık ve koyu tema, köşeler yuvarlak (16), kartlar sade, font "Poppins".
 - Widget testinde home_widget kanalları mock'lanır (`test/widget_test.dart`).
 - Ya Olsaydı?: `core/logic/what_if.dart`, `/what-if`. Veriyi değiştirmez; kopya üzerinde skor yeniden hesaplanır.
 
+## EKSTRALAR 2 (v2.0) – Duygusal Finans
+- Ağaç: `core/logic/tree_logic.dart` + `features/home/widgets/butcora_tree.dart` (CustomPainter, sabit
+  Random tohumu). Sürekli animasyon var: widget testlerinde `pumpAndSettle` yerine `pump(süre)` kullan.
+- Soğuma Odası: `WishItem` modeli (Hive typeId 11/12), `core/logic/cooling_logic.dart`, `/cooling`.
+- Pişmanlık: `Transaction.regret` (RegretAnswer, typeId 13), `core/logic/regret_logic.dart`, `/regret`,
+  eşik `UserSettings.regretThreshold`. Sabit giderler `core/logic/fixed_costs.dart` (ikon: home/receipt/subscriptions).
+- Bildirimler TEK yerden: `core/logic/reminders.dart` -> `remindersProvider` (app.dart) -> `scheduleAll`.
+  Yeni hatırlatma eklerken buraya ekle; ayrı `cancelAll` çağırma. Payload = açılacak rota.
+- Salla-Gizle: `core/logic/shake_detector.dart`, `core/services/privacy.dart`; `formatMoney` global
+  `moneyHidden` bayrağına bakar. Hesap katmanının ürettiği cümlelerde `maskAmounts()` kullan.
+- Hızlı giriş: `core/logic/quick_entry_parser.dart` (kural tabanlı, Türkçe İ/ı için `trLower`).
+- Gelecekteki Sen: `core/logic/future_projection.dart`, `/future` (extra: senaryo aylık tasarrufu).
+- Türkçe yüzde ekleri: `core/logic/tr_suffix.dart` (percentPossessive/Accusative/Ablative). `%X'i` elle yazma.
+- Tutar + "-lik" ekini elle yazma (sayının okunuşuna göre değişir); cümleyi ekten kaçınarak kur.
+- Ekran görüntüleri: Samsung demo modunda saat/pil değişmiyor; `docs/screenshots` üst çubuğu Pillow ile
+  12:00/pil dolu olarak yeniden çizildi. Bildirim (WhatsApp vb.) düşen görüntüyü kullanma.
+
