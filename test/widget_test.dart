@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:butcora/app.dart';
 import 'package:butcora/data/local_database.dart';
 import 'package:butcora/data/providers.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -12,6 +12,12 @@ void main() {
   late LocalDatabase db;
 
   setUpAll(() async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    // Ana ekran widget eklentisinin yerel tarafı testte yok: kanalları sustur.
+    final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    for (final name in ['home_widget', 'home_widget/updates']) {
+      messenger.setMockMethodCallHandler(MethodChannel(name), (_) async => null);
+    }
     await initializeDateFormatting('tr_TR');
     final dir = await Directory.systemTemp.createTemp('butcora_test');
     db = await LocalDatabase.open(path: dir.path);
