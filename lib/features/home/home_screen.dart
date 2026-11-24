@@ -12,6 +12,7 @@ import '../regret/regret_widgets.dart';
 import 'home_providers.dart';
 import 'widgets/cooling_summary_card.dart';
 import 'widgets/forecast_card.dart';
+import 'widgets/quick_entry_bar.dart';
 import 'widgets/health_score_card.dart';
 import 'widgets/subscription_radar_card.dart';
 
@@ -36,6 +37,8 @@ class HomeScreen extends ConsumerWidget {
         padding: const EdgeInsets.all(16),
         children: [
           _StreakBadge(streak: streak),
+          const SizedBox(height: 12),
+          const QuickEntryBar(),
           const SizedBox(height: 12),
           const HealthScoreCard(),
           const SizedBox(height: 12),
@@ -132,12 +135,15 @@ class HomeScreen extends ConsumerWidget {
           const SizedBox(height: 80),
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        heroTag: 'home_fab',
-        onPressed: () => context.push('/transaction/new'),
-        icon: const Icon(Icons.add_rounded),
-        label: const Text('İşlem ekle'),
-      ),
+      // Klavye açıkken (hızlı giriş) Kaydet düğmesinin üstüne binmesin.
+      floatingActionButton: MediaQuery.viewInsetsOf(context).bottom > 0
+          ? null
+          : FloatingActionButton.extended(
+              heroTag: 'home_fab',
+              onPressed: () => context.push('/transaction/new'),
+              icon: const Icon(Icons.add_rounded),
+              label: const Text('İşlem ekle'),
+            ),
     );
   }
 }
