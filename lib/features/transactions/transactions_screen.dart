@@ -80,6 +80,8 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
   }) async {
     final picked = await showModalBottomSheet<String>(
       context: context,
+      // Alt menünün üstünde açılsın.
+      useRootNavigator: true,
       showDragHandle: true,
       builder: (context) => SafeArea(
         child: ListView(

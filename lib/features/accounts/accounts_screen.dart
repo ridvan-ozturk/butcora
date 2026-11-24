@@ -74,6 +74,8 @@ class AccountsScreen extends ConsumerWidget {
 Future<void> showAccountForm(BuildContext context, {Account? account}) {
   return showModalBottomSheet(
     context: context,
+    // Alt menünün üstünde açılsın.
+    useRootNavigator: true,
     isScrollControlled: true,
     showDragHandle: true,
     builder: (_) => _AccountForm(account: account),

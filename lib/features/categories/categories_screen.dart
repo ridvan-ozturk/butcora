@@ -83,6 +83,8 @@ class CategoriesScreen extends ConsumerWidget {
 Future<void> showCategoryForm(BuildContext context, {Category? category}) {
   return showModalBottomSheet(
     context: context,
+    // Alt menünün üstünde açılsın.
+    useRootNavigator: true,
     isScrollControlled: true,
     showDragHandle: true,
     builder: (_) => _CategoryForm(category: category),

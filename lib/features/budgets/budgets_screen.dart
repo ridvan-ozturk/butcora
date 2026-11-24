@@ -131,6 +131,8 @@ class _BudgetsScreenState extends ConsumerState<BudgetsScreen> {
   Future<void> _showBudgetForm({Budget? budget, required List<Category> options}) {
     return showModalBottomSheet(
       context: context,
+      // Alt menünün üstünde açılsın.
+      useRootNavigator: true,
       isScrollControlled: true,
       showDragHandle: true,
       builder: (_) => _BudgetForm(month: _month, budget: budget, options: options),

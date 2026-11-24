@@ -243,6 +243,8 @@ class _SubscriptionCard extends ConsumerWidget {
 Future<void> showSubscriptionForm(BuildContext context, {Subscription? subscription}) {
   return showModalBottomSheet(
     context: context,
+    // Alt menünün üstünde açılsın.
+    useRootNavigator: true,
     isScrollControlled: true,
     showDragHandle: true,
     builder: (_) => _SubscriptionForm(subscription: subscription),

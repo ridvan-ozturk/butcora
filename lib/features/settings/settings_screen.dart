@@ -100,8 +100,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     ),
                   ],
                   const SizedBox(height: 16),
-                  Text('Bilmiyor musun? Aylık net maaştan hesapla:',
-                      style: textTheme.bodySmall),
+                  Text(
+                    'Bilmiyor musun? Aylık net maaştan hesapla '
+                    '(haftada 45 saat çalışma varsayılır):',
+                    style: textTheme.bodySmall,
+                  ),
                   const SizedBox(height: 8),
                   Row(
                     children: [
@@ -113,7 +116,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           decoration: const InputDecoration(
                             labelText: 'Aylık net maaş',
                             prefixText: '${AppConstants.currencySymbol} ',
-                            helperText: 'Haftada 45 saat varsayılır',
                           ),
                         ),
                       ),

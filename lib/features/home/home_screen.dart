@@ -9,6 +9,7 @@ import '../../data/providers.dart';
 import '../transactions/widgets/transaction_tile.dart';
 import 'home_providers.dart';
 import 'widgets/forecast_card.dart';
+import 'widgets/health_score_card.dart';
 import 'widgets/subscription_radar_card.dart';
 
 class HomeScreen extends ConsumerWidget {
@@ -26,6 +27,8 @@ class HomeScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          const HealthScoreCard(),
+          const SizedBox(height: 12),
           Card(
             color: AppColors.primary,
             child: Padding(

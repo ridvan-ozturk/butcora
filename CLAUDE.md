@@ -23,6 +23,21 @@ Para birimi ₺, tarih formatı tr_TR.
 - `core/` – tema, sabitler, yardımcılar, router
 - `data/` – modeller, Hive adapter'ları, repository'ler
 - `features/<özellik>/` – ekranlar, widget'lar, provider'lar
+- `core/logic/` – SAF DART hesaplama fonksiyonları (Flutter import'u yok, testlenebilir):
+  `health_score`, `month_end_forecast`, `labor_time`, `mood_insight`, `subscription_logic`
+  (yenileme), `savings_logic`, `date_utils`. Widget'larda hesap yapma; buraya yaz.
+- `core/services/notification_service.dart` – abonelik hatırlatmaları (inexact zamanlama,
+  kesin alarm izni gerekmez). Ödeme günü geçen abonelikler `LocalDatabase.open()` içinde
+  otomatik gider işlemine dönüşür.
+- Alttan açılan sayfalarda `useRootNavigator: true` kullan (yoksa alt menünün altında kalır).
+  Diyalog içindeki TextEditingController'ı diyalogun kendi State'inde tut; dönüşten hemen
+  sonra dispose etmek çökmeye yol açıyor.
+
+## TELEFONDA TEST
+- Otomatik dokunuştan önce BUTCORA'nın önde olduğunu kontrol et
+  (`dumpsys activity activities | grep topResumedActivity`); değilse dokunma.
+  Uygulama dışındaki hiçbir şeye (sistem izin pencereleri, bildirimler) dokunma, kullanıcıya söyle.
+- `adb install -r` veriyi korur; `flutter install` uygulamayı kaldırıp kurar (seed yeniden yüklenir).
 
 ## ÇEKİRDEK ÖZELLİKLER
 Hesaplar (nakit/banka/kart), kategoriler (ikon + renk), gelir/gider işlemleri,

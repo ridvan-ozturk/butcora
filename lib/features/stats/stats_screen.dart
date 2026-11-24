@@ -7,11 +7,13 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/constants/app_constants.dart';
 import '../../core/logic/labor_time.dart';
+import '../../core/logic/mood_insight.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/month_selector.dart';
 import '../../data/calculations.dart';
 import '../../data/models/category.dart';
+import '../../data/models/enums.dart';
 import '../../data/models/transaction.dart';
 import '../../data/providers.dart';
 
@@ -81,6 +83,14 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
                 _CategoryPieCard(entries: byCategory, categories: categories),
                 const SizedBox(height: 16),
                 _SixMonthBarCard(transactions: transactions, endMonth: _month),
+                const SizedBox(height: 16),
+                // Duygu analizi seçili aydan bağımsız: son 90 gün.
+                _MoodCard(
+                  analysis: analyzeMoods(
+                    transactions,
+                    from: DateTime.now().subtract(const Duration(days: 90)),
+                  ),
+                ),
               ],
             ),
     );
@@ -412,6 +422,160 @@ class _SixMonthBarCard extends StatelessWidget {
                 ),
               ),
             ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ---------------------------------------------------------- Duygu analizi
+
+class _MoodCard extends StatelessWidget {
+  const _MoodCard({required this.analysis});
+
+  final MoodAnalysis analysis;
+
+  static const _colors = {
+    Mood.happy: Color(0xFF22C55E),
+    Mood.neutral: Color(0xFF94A3B8),
+    Mood.sad: Color(0xFF3B82F6),
+    Mood.stressed: Color(0xFFEF4444),
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final scheme = Theme.of(context).colorScheme;
+    final stats = analysis.stats;
+    final maxAvg = stats.fold(0.0, (m, s) => max(m, s.average));
+    final interval = _niceInterval(maxAvg <= 0 ? 100 : maxAvg / 3);
+    final maxY = (maxAvg / interval).ceil().clamp(1, 100) * interval;
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Duygu analizi', style: textTheme.titleMedium),
+            Text(
+              'Son 90 gün · ${analysis.taggedCount} etiketli harcama',
+              style: textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+            ),
+            const SizedBox(height: 12),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: AppColors.accent.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Text('💡 ${analysis.insight}', style: textTheme.bodyMedium),
+            ),
+            if (analysis.taggedCount > 0) ...[
+              const SizedBox(height: 16),
+              Text('Ortalama harcama', style: textTheme.labelLarge),
+              const SizedBox(height: 8),
+              SizedBox(
+                height: 180,
+                child: BarChart(
+                  BarChartData(
+                    maxY: maxY,
+                    alignment: BarChartAlignment.spaceAround,
+                    borderData: FlBorderData(show: false),
+                    gridData: FlGridData(
+                      drawVerticalLine: false,
+                      horizontalInterval: interval,
+                      getDrawingHorizontalLine: (_) => FlLine(
+                        color: scheme.outlineVariant.withValues(alpha: 0.4),
+                        strokeWidth: 1,
+                      ),
+                    ),
+                    barTouchData: BarTouchData(
+                      touchTooltipData: BarTouchTooltipData(
+                        getTooltipColor: (_) => scheme.inverseSurface,
+                        getTooltipItem: (group, _, rod, _) => BarTooltipItem(
+                          formatMoney(rod.toY),
+                          TextStyle(color: scheme.onInverseSurface, fontSize: 12),
+                        ),
+                      ),
+                    ),
+                    titlesData: FlTitlesData(
+                      topTitles: const AxisTitles(),
+                      rightTitles: const AxisTitles(),
+                      leftTitles: AxisTitles(
+                        sideTitles: SideTitles(
+                          showTitles: true,
+                          reservedSize: 44,
+                          interval: interval,
+                          getTitlesWidget: (value, meta) => SideTitleWidget(
+                            meta: meta,
+                            child: FittedBox(
+                              child: Text(_axisLabel(value), style: textTheme.labelSmall),
+                            ),
+                          ),
+                        ),
+                      ),
+                      bottomTitles: AxisTitles(
+                        sideTitles: SideTitles(
+                          showTitles: true,
+                          reservedSize: 36,
+                          getTitlesWidget: (value, meta) => SideTitleWidget(
+                            meta: meta,
+                            child: Text(
+                              stats[value.toInt()].mood.emoji,
+                              style: const TextStyle(fontSize: 20),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    barGroups: [
+                      for (var i = 0; i < stats.length; i++)
+                        BarChartGroupData(
+                          x: i,
+                          barRods: [
+                            BarChartRodData(
+                              toY: stats[i].average,
+                              color: _colors[stats[i].mood],
+                              width: 22,
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                          ],
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
+              for (final s in stats)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 3),
+                  child: Row(
+                    children: [
+                      Text(s.mood.emoji, style: const TextStyle(fontSize: 18)),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('${s.mood.label} · ${s.count} işlem'),
+                            Text(
+                              'Ortalama ${formatMoney(s.average)}',
+                              style: textTheme.bodySmall,
+                            ),
+                          ],
+                        ),
+                      ),
+                      Text(
+                        formatMoney(s.total),
+                        style: const TextStyle(fontWeight: FontWeight.w500),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
           ],
         ),
       ),

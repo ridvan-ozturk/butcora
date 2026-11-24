@@ -54,6 +54,12 @@ class MoreScreen extends ConsumerWidget {
                   onTap: () => context.push('/subscriptions'),
                 ),
                 _MenuTile(
+                  icon: Icons.savings_outlined,
+                  title: 'Kumbara',
+                  subtitle: 'Birikim hedeflerin',
+                  onTap: () => context.push('/goals'),
+                ),
+                _MenuTile(
                   icon: Icons.settings_rounded,
                   title: 'Ayarlar',
                   subtitle: 'Saatlik ücret (Emek Saati) ve bildirimler',

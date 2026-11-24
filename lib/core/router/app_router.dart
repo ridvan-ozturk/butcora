@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import '../../features/accounts/accounts_screen.dart';
 import '../../features/budgets/budgets_screen.dart';
 import '../../features/categories/categories_screen.dart';
+import '../../features/goals/goals_screen.dart';
 import '../../features/home/home_screen.dart';
 import '../../features/more/more_screen.dart';
 import '../../features/shell/main_shell.dart';
@@ -61,6 +62,10 @@ final appRouter = GoRouter(
     GoRoute(
       path: '/settings',
       builder: (_, _) => const SettingsScreen(),
+    ),
+    GoRoute(
+      path: '/goals',
+      builder: (_, _) => const GoalsScreen(),
     ),
     GoRoute(
       path: '/transaction/new',
