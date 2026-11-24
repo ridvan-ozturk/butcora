@@ -31,6 +31,14 @@ Map<String, double> categoryBaselines(
   return result;
 }
 
+/// "Ya Olsaydı?" → "Gelecekteki Sen" geçişinde taşınan senaryo.
+class WhatIfScenario {
+  const WhatIfScenario({required this.monthlySaving, required this.cancelledSubscriptionIds});
+
+  final double monthlySaving;
+  final Set<String> cancelledSubscriptionIds;
+}
+
 class GoalImpact {
   const GoalImpact({
     required this.goal,

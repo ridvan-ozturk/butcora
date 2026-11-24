@@ -98,10 +98,14 @@ FutureProjection projectFuture({
   required double startBalance,
   required DateTime now,
   double extraMonthlySaving = 0,
+  Set<String> cancelledSubscriptionIds = const {},
 }) {
   final avg = monthlyAverages(transactions, now);
   final monthly = avg.net + extraMonthlySaving;
-  final subsMonthly = monthlySubscriptionTotal(subscriptions);
+  // Senaryoda kapatılan abonelikler maliyete dahil edilmez.
+  final subsMonthly = monthlySubscriptionTotal(
+    subscriptions.where((s) => !cancelledSubscriptionIds.contains(s.id)),
+  );
 
   // Hedefler sırayla doldurulur: tarihi yakın olan önce, tarihsizler sona.
   final open = goals.where((g) => !g.isCompleted).toList()

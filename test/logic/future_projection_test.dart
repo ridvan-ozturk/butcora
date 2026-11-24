@@ -112,4 +112,30 @@ void main() {
     );
     expect(p.goals.single.reachedAt, DateTime(2027, 2, 28));
   });
+
+  test('senaryoda kapatılan abonelik "Aboneliklere" maliyetinden düşer', () {
+    final subs = [
+      subscription(id: 'gym', amount: 1200, next: DateTime(2026, 12, 10)),
+      subscription(id: 'tv', amount: 100, next: DateTime(2026, 12, 8)),
+    ];
+    final base = projectFuture(
+      transactions: const [],
+      subscriptions: subs,
+      goals: const [],
+      startBalance: 0,
+      now: now,
+    );
+    final scenario = projectFuture(
+      transactions: const [],
+      subscriptions: subs,
+      goals: const [],
+      startBalance: 0,
+      now: now,
+      extraMonthlySaving: 1200,
+      cancelledSubscriptionIds: {'gym'},
+    );
+    expect(base.years.map((y) => y.subscriptionCost), [15600, 78000, 156000]);
+    expect(scenario.years.map((y) => y.subscriptionCost), [1200, 6000, 12000]);
+    expect(scenario.years.first.savings, 14400);
+  });
 }

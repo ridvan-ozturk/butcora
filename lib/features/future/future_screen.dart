@@ -9,10 +9,17 @@ import '../../data/providers.dart';
 
 /// GELECEKTEKİ SEN: bugünkü alışkanlıklarla 1, 5 ve 10 yıl sonra.
 class FutureScreen extends ConsumerStatefulWidget {
-  const FutureScreen({super.key, this.extraMonthlySaving = 0});
+  const FutureScreen({
+    super.key,
+    this.extraMonthlySaving = 0,
+    this.cancelledSubscriptionIds = const {},
+  });
 
   /// "Ya Olsaydı?" simülatöründen gelen aylık ek tasarruf.
   final double extraMonthlySaving;
+
+  /// "Ya Olsaydı?" senaryosunda kapatılan abonelikler.
+  final Set<String> cancelledSubscriptionIds;
 
   @override
   ConsumerState<FutureScreen> createState() => _FutureScreenState();
@@ -28,16 +35,19 @@ class _FutureScreenState extends ConsumerState<FutureScreen> {
     final now = DateTime.now();
     final wage = ref.watch(settingsProvider).hourlyWage;
 
-    FutureProjection project(double extra) => projectFuture(
+    FutureProjection project(double extra, Set<String> cancelled) => projectFuture(
           transactions: ref.watch(transactionsProvider),
           subscriptions: ref.watch(subscriptionsProvider),
           goals: ref.watch(goalsProvider),
           startBalance: ref.watch(totalBalanceProvider),
           now: now,
           extraMonthlySaving: extra,
+          cancelledSubscriptionIds: cancelled,
         );
-    final base = project(0);
-    final p = _withScenario ? project(widget.extraMonthlySaving) : base;
+    final base = project(0, const {});
+    final p = _withScenario
+        ? project(widget.extraMonthlySaving, widget.cancelledSubscriptionIds)
+        : base;
 
     return Scaffold(
       appBar: AppBar(title: const Text('🔭 Gelecekteki Sen')),
