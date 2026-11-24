@@ -1,3 +1,4 @@
+import '../../core/logic/date_utils.dart';
 import '../models/account.dart';
 import '../models/budget.dart';
 import '../models/category.dart';
@@ -6,8 +7,17 @@ import '../models/savings_goal.dart';
 import '../models/subscription.dart';
 import '../models/transaction.dart';
 
-/// İlk açılışta yüklenen örnek veri. Tarihler [now]'a göre hesaplanır,
-/// böylece demo her zaman "son 2 ay" gibi görünür.
+/// İlk açılışta (onboarding sonrası) yüklenen demo verisi.
+///
+/// Sunum için ayarlandı (ayın 24-28'i arasında kurulduğunda):
+///  - Sağlık skoru ~70: Giyim bütçesi %30 aşılıyor, Spor Salonu 50+ gündür
+///    kullanılmıyor, birikim oranı ~%7-10, son 14 günün 7'sinde kayıt.
+///  - Ay sonu tahmini turuncu "Dikkat" (tahmini birikim gelirin %20'sinden az).
+///  - Hedefler %60 ve %25 dolu, kayıt serisi 3 gün.
+///
+/// Bu ayın işlemleri ayın günlerine sabitlenir (bugünden sonraki günler
+/// atlanır); son 3 günün işlemleri ise her zaman bugüne göre eklenir.
+/// Geçen ayın son günlerindeki işlemler "son 30 gün" hesabını ayarlar.
 class SeedData {
   SeedData(this.now);
 
@@ -15,12 +25,26 @@ class SeedData {
 
   final double hourlyWage = 250;
 
-  DateTime _daysAgo(int days, [int hour = 12, int minute = 30]) {
+  /// Bu ay, [day]. gün.
+  DateTime _thisMonth(int day, [int hour = 12]) =>
+      DateTime(now.year, now.month, day, hour, 30);
+
+  /// Geçen ay, [day]. gün.
+  DateTime _lastMonth(int day, [int hour = 12]) =>
+      DateTime(now.year, now.month - 1, day, hour, 30);
+
+  /// Geçen ayın sondan [daysBeforeEnd]. günü (0 = son gün).
+  DateTime _lastMonthEnd(int daysBeforeEnd, [int hour = 12]) =>
+      DateTime(now.year, now.month, -daysBeforeEnd, hour, 30);
+
+  /// [days] gün önce; bugünse şu andan yarım saat önce (gelecekte kalmasın).
+  DateTime _daysAgo(int days, [int hour = 12]) {
+    if (days == 0) return now.subtract(const Duration(minutes: 30));
     final d = now.subtract(Duration(days: days));
-    return DateTime(d.year, d.month, d.day, hour, minute);
+    return DateTime(d.year, d.month, d.day, hour, 30);
   }
 
-  DateTime _daysLater(int days) => _daysAgo(-days, 9, 0);
+  DateTime _nextMonth(int day) => DateTime(now.year, now.month + 1, day, 9);
 
   // ---------------------------------------------------------------- Hesaplar
 
@@ -71,83 +95,80 @@ class SeedData {
 
   List<Transaction> get transactions {
     var counter = 0;
-    Transaction tx(
-      int daysAgo,
+    final result = <Transaction>[];
+
+    void add(
+      DateTime date,
       String categoryId,
       String accountId,
       double amount, {
       String? note,
       Mood? mood,
-      int hour = 12,
       bool income = false,
     }) {
+      // Bu ayın henüz gelmemiş günlerini ekleme.
+      if (date.isAfter(now)) return;
       counter++;
-      return Transaction(
+      result.add(Transaction(
         id: 'seed_tx_$counter',
         amount: amount,
         type: income ? TransactionType.income : TransactionType.expense,
         categoryId: categoryId,
         accountId: accountId,
-        date: _daysAgo(daysAgo, hour),
+        date: date,
         note: note,
         mood: mood,
-      );
+      ));
     }
 
-    return [
-      // Gelirler
-      tx(53, 'cat_salary', 'acc_bank', 42000, note: 'Maaş', income: true, hour: 9),
-      tx(40, 'cat_freelance', 'acc_bank', 6500, note: 'Logo tasarımı', income: true, mood: Mood.happy),
-      tx(23, 'cat_salary', 'acc_bank', 42000, note: 'Maaş', income: true, hour: 9),
-      tx(9, 'cat_freelance', 'acc_bank', 3200, note: 'Web sitesi düzeltmeleri', income: true),
+    // ---- Geçen ay
+    add(_lastMonth(1, 9), 'cat_salary', 'acc_bank', 42000, note: 'Maaş', income: true);
+    add(_lastMonth(2, 10), 'cat_rent', 'acc_bank', 15000, note: 'Kira');
+    add(_lastMonth(6, 18), 'cat_market', 'acc_card', 1240.50, note: 'Haftalık market');
+    add(_lastMonth(8), 'cat_subs', 'acc_card', 229.99, note: 'Dizi Platformu');
+    add(_lastMonth(9), 'cat_bills', 'acc_bank', 860, note: 'Elektrik faturası', mood: Mood.stressed);
+    add(_lastMonth(10), 'cat_subs', 'acc_card', 1200, note: 'Spor Salonu');
+    add(_lastMonth(12), 'cat_freelance', 'acc_bank', 6500, note: 'Logo tasarımı', income: true, mood: Mood.happy);
+    add(_lastMonth(13, 20), 'cat_food', 'acc_card', 640, note: 'Akşam yemeği', mood: Mood.happy);
+    add(_lastMonth(15, 18), 'cat_market', 'acc_card', 1530.20, note: 'Haftalık market', mood: Mood.neutral);
+    add(_lastMonth(17, 23), 'cat_food', 'acc_card', 1150, note: 'Gece siparişi', mood: Mood.stressed);
+    add(_lastMonth(19, 17), 'cat_transport', 'acc_card', 1200, note: 'Benzin');
+    add(_lastMonth(21, 16), 'cat_health', 'acc_cash', 450, note: 'Eczane');
+    // Geçen ayın son günleri: "son 30 gün" birikim oranını orta düzeye çeker.
+    add(_lastMonthEnd(4, 19), 'cat_market', 'acc_card', 1380.60, note: 'Aylık büyük alışveriş');
+    add(_lastMonthEnd(3, 21), 'cat_food', 'acc_card', 890, note: 'Arkadaşlarla yemek', mood: Mood.happy);
+    add(_lastMonthEnd(2), 'cat_subs', 'acc_card', 99.99, note: 'Müzik Uygulaması');
+    add(_lastMonthEnd(1, 15), 'cat_fun', 'acc_card', 2900, note: 'Hafta sonu kaçamağı', mood: Mood.happy);
+    add(_lastMonthEnd(0, 22), 'cat_clothes', 'acc_card', 1100, note: 'Ceket', mood: Mood.sad);
 
-      // Sabit giderler
-      tx(52, 'cat_rent', 'acc_bank', 15000, note: 'Kira', hour: 10),
-      tx(22, 'cat_rent', 'acc_bank', 15000, note: 'Kira', hour: 10),
-      tx(48, 'cat_bills', 'acc_bank', 860, note: 'Elektrik faturası', mood: Mood.stressed),
-      tx(45, 'cat_bills', 'acc_bank', 449.90, note: 'İnternet'),
-      tx(18, 'cat_bills', 'acc_bank', 910, note: 'Elektrik faturası', mood: Mood.stressed),
-      tx(15, 'cat_bills', 'acc_bank', 449.90, note: 'İnternet'),
-      tx(46, 'cat_subs', 'acc_card', 229.99, note: 'Dizi platformu'),
-      tx(44, 'cat_subs', 'acc_card', 1200, note: 'Spor salonu'),
-      tx(16, 'cat_subs', 'acc_card', 229.99, note: 'Dizi platformu'),
-      tx(14, 'cat_subs', 'acc_card', 1200, note: 'Spor salonu'),
+    // ---- Bu ay (gün sabit)
+    add(_thisMonth(1, 9), 'cat_salary', 'acc_bank', 42000, note: 'Maaş', income: true);
+    add(_thisMonth(2, 10), 'cat_rent', 'acc_bank', 15000, note: 'Kira');
+    add(_thisMonth(3, 18), 'cat_market', 'acc_card', 1250.40, note: 'Haftalık market');
+    add(_thisMonth(4, 8), 'cat_transport', 'acc_card', 500, note: 'Toplu taşıma kartı');
+    add(_thisMonth(5, 13), 'cat_food', 'acc_cash', 320, note: 'Öğle yemeği', mood: Mood.neutral);
+    add(_thisMonth(6, 20), 'cat_fun', 'acc_card', 450, note: 'Sinema', mood: Mood.happy);
+    add(_thisMonth(7, 16), 'cat_health', 'acc_cash', 680, note: 'Eczane');
+    add(_thisMonth(8), 'cat_bills', 'acc_bank', 1100, note: 'Elektrik faturası', mood: Mood.stressed);
+    add(_thisMonth(8, 14), 'cat_subs', 'acc_card', 229.99, note: 'Dizi Platformu');
+    add(_thisMonth(8, 17), 'cat_transport', 'acc_card', 600, note: 'Benzin');
+    add(_thisMonth(9), 'cat_bills', 'acc_bank', 449.90, note: 'İnternet');
+    add(_thisMonth(9, 21), 'cat_food', 'acc_card', 640, note: 'Akşam yemeği', mood: Mood.happy);
+    add(_thisMonth(10), 'cat_subs', 'acc_card', 1200, note: 'Spor Salonu');
+    add(_thisMonth(10, 19), 'cat_market', 'acc_card', 980.75, note: 'Market', mood: Mood.neutral);
+    add(_thisMonth(12, 22), 'cat_clothes', 'acc_card', 1300, note: 'Mont', mood: Mood.sad);
+    add(_thisMonth(17, 18), 'cat_market', 'acc_card', 1420.20, note: 'Haftalık market');
+    add(_thisMonth(18), 'cat_bills', 'acc_bank', 1850, note: 'Doğalgaz faturası', mood: Mood.stressed);
+    add(_thisMonth(20, 15), 'cat_fun', 'acc_card', 1800, note: 'Konser bileti', mood: Mood.happy);
+    add(_thisMonth(20, 23), 'cat_food', 'acc_card', 1150, note: 'Gece siparişi', mood: Mood.stressed);
 
-      // Market
-      tx(50, 'cat_market', 'acc_card', 1240.50, note: 'Haftalık market', hour: 18),
-      tx(43, 'cat_market', 'acc_card', 860.75, hour: 19),
-      tx(36, 'cat_market', 'acc_card', 1530.20, mood: Mood.neutral, hour: 18),
-      tx(29, 'cat_market', 'acc_cash', 412, note: 'Manav', hour: 11),
-      tx(20, 'cat_market', 'acc_card', 1385.40, note: 'Haftalık market', hour: 18),
-      tx(13, 'cat_market', 'acc_card', 975.60, hour: 20),
-      tx(6, 'cat_market', 'acc_card', 1610.90, note: 'Aylık büyük alışveriş', mood: Mood.stressed, hour: 19),
-      tx(1, 'cat_market', 'acc_cash', 245, note: 'Fırın', hour: 8),
+    // ---- Son 3 gün (her zaman bugüne göre; kayıt serisi 🔥 3)
+    add(_daysAgo(2, 22), 'cat_transport', 'acc_cash', 350, note: 'Taksi', mood: Mood.stressed);
+    add(_daysAgo(2, 21), 'cat_fun', 'acc_card', 300, note: 'Bowling', mood: Mood.happy);
+    add(_daysAgo(1, 19), 'cat_market', 'acc_card', 845.30, note: 'Market');
+    add(_daysAgo(0), 'cat_food', 'acc_cash', 275, note: 'Öğle yemeği');
 
-      // Yeme & içme
-      tx(51, 'cat_food', 'acc_cash', 320, note: 'Öğle yemeği', hour: 13),
-      tx(44, 'cat_food', 'acc_cash', 185, note: 'Kahve', mood: Mood.happy, hour: 10),
-      tx(38, 'cat_food', 'acc_card', 640, note: 'Akşam yemeği', mood: Mood.happy, hour: 20),
-      tx(31, 'cat_food', 'acc_card', 1150, note: 'Gece siparişi', mood: Mood.stressed, hour: 23),
-      tx(25, 'cat_food', 'acc_cash', 210, note: 'Kahve', hour: 10),
-      tx(17, 'cat_food', 'acc_card', 890, note: 'Arkadaşlarla yemek', mood: Mood.happy, hour: 21),
-      tx(10, 'cat_food', 'acc_card', 760, note: 'Gece siparişi', mood: Mood.stressed, hour: 23),
-      tx(3, 'cat_food', 'acc_cash', 160, note: 'Kahve', mood: Mood.neutral, hour: 9),
-      tx(0, 'cat_food', 'acc_cash', 275, note: 'Öğle yemeği', hour: 13),
-
-      // Ulaşım
-      tx(49, 'cat_transport', 'acc_card', 500, note: 'Toplu taşıma kartı', hour: 8),
-      tx(30, 'cat_transport', 'acc_card', 1200, note: 'Benzin', hour: 17),
-      tx(19, 'cat_transport', 'acc_card', 500, note: 'Toplu taşıma kartı', hour: 8),
-      tx(4, 'cat_transport', 'acc_cash', 350, note: 'Taksi', mood: Mood.stressed, hour: 22),
-
-      // Eğlence, giyim, sağlık
-      tx(41, 'cat_fun', 'acc_card', 450, note: 'Sinema', mood: Mood.happy, hour: 20),
-      tx(26, 'cat_fun', 'acc_card', 1800, note: 'Konser bileti', mood: Mood.happy, hour: 15),
-      tx(8, 'cat_fun', 'acc_card', 300, note: 'Bowling', mood: Mood.happy, hour: 21),
-      tx(34, 'cat_clothes', 'acc_card', 2450, note: 'Mont', mood: Mood.sad, hour: 22),
-      tx(12, 'cat_clothes', 'acc_card', 1199, note: 'Ayakkabı', mood: Mood.sad, hour: 23),
-      tx(27, 'cat_health', 'acc_cash', 680, note: 'Eczane', hour: 16),
-    ];
+    return result;
   }
 
   // ------------------------------------------------------------- Bütçeler
@@ -162,12 +183,10 @@ class SeedData {
         );
 
     return [
-      // Demo: Market ~%90 (turuncu), Giyim limiti aşıyor (kırmızı).
-      budget('cat_market', 4500),
-      budget('cat_food', 3000),
-      budget('cat_transport', 1500),
-      budget('cat_fun', 1500),
-      budget('cat_clothes', 1000),
+      budget('cat_market', 5000), // ~%90 turuncu
+      budget('cat_food', 3000), // ~%80
+      budget('cat_transport', 1500), // ~%97 turuncu
+      budget('cat_clothes', 1000), // %130 kırmızı (aşıldı)
     ];
   }
 
@@ -179,7 +198,7 @@ class SeedData {
           name: 'Dizi Platformu',
           amount: 229.99,
           billingCycle: BillingCycle.monthly,
-          nextPaymentDate: _daysLater(14),
+          nextPaymentDate: _nextMonth(8),
           categoryId: 'cat_subs',
           accountId: 'acc_card',
           iconKey: 'tv',
@@ -191,7 +210,8 @@ class SeedData {
           name: 'Müzik Uygulaması',
           amount: 99.99,
           billingCycle: BillingCycle.monthly,
-          nextPaymentDate: _daysLater(5),
+          // Geçen ayın sondan 2. günü ödendi -> bu ayın aynı günü.
+          nextPaymentDate: addMonths(_lastMonthEnd(2, 9), 1),
           categoryId: 'cat_subs',
           accountId: 'acc_card',
           iconKey: 'music',
@@ -204,7 +224,7 @@ class SeedData {
           name: 'Spor Salonu',
           amount: 1200,
           billingCycle: BillingCycle.monthly,
-          nextPaymentDate: _daysLater(16),
+          nextPaymentDate: _nextMonth(10),
           categoryId: 'cat_subs',
           accountId: 'acc_card',
           iconKey: 'gym',
@@ -216,11 +236,12 @@ class SeedData {
           name: 'Bulut Depolama',
           amount: 499.99,
           billingCycle: BillingCycle.yearly,
-          nextPaymentDate: _daysLater(120),
+          nextPaymentDate: _daysAgo(-120),
           categoryId: 'cat_subs',
           accountId: 'acc_card',
           iconKey: 'cloud',
           colorValue: 0xFF3B82F6,
+          lastUsedConfirmedAt: _daysAgo(20),
         ),
       ];
 
@@ -231,7 +252,7 @@ class SeedData {
           id: 'goal_holiday',
           name: 'Yaz Tatili',
           targetAmount: 30000,
-          savedAmount: 12500,
+          savedAmount: 18000, // %60
           iconKey: 'beach',
           colorValue: 0xFF0EA5E9,
           createdAt: _daysAgo(60),
@@ -242,10 +263,11 @@ class SeedData {
           id: 'goal_emergency',
           name: 'Acil Durum Fonu',
           targetAmount: 50000,
-          savedAmount: 18000,
+          savedAmount: 12500, // %25
           iconKey: 'shield',
           colorValue: 0xFF0F766E,
           createdAt: _daysAgo(90),
+          deadline: DateTime(now.year + 1, now.month, 1),
           emoji: '🛟',
         ),
       ];

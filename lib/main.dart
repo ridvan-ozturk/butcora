@@ -15,8 +15,8 @@ Future<void> main() async {
   Intl.defaultLocale = AppConstants.locale;
   await initializeDateFormatting(AppConstants.locale);
 
-  // Hive kutularını açar; ilk açılışta örnek veriyi yükler ve ödeme günü
-  // geçmiş abonelikler için gider işlemlerini oluşturur.
+  // Hive kutularını açar ve ödeme günü geçmiş abonelikler için gider
+  // işlemlerini oluşturur. Demo verisi onboarding bitince yüklenir.
   final db = await LocalDatabase.open();
 
   final notifications = NotificationService.instance;
@@ -28,6 +28,9 @@ Future<void> main() async {
       child: const ButcoraApp(),
     ),
   );
+
+  // İlk açılışta izin onboarding'in 3. sayfasında açıklanarak istenir.
+  if (!db.settings.get().onboardingDone) return;
 
   // İzin penceresi için ekranın açılmış olması gerekiyor.
   WidgetsBinding.instance.addPostFrameCallback((_) async {

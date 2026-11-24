@@ -498,19 +498,22 @@ class UserSettingsAdapter extends TypeAdapter<UserSettings> {
       hourlyWage: (fields[0] as num?)?.toDouble(),
       themeModeIndex: fields[1] == null ? 0 : (fields[1] as num).toInt(),
       hasSeeded: fields[2] == null ? false : fields[2] as bool,
+      onboardingDone: fields[3] == null ? false : fields[3] as bool,
     );
   }
 
   @override
   void write(BinaryWriter writer, UserSettings obj) {
     writer
-      ..writeByte(3)
+      ..writeByte(4)
       ..writeByte(0)
       ..write(obj.hourlyWage)
       ..writeByte(1)
       ..write(obj.themeModeIndex)
       ..writeByte(2)
-      ..write(obj.hasSeeded);
+      ..write(obj.hasSeeded)
+      ..writeByte(3)
+      ..write(obj.onboardingDone);
   }
 
   @override

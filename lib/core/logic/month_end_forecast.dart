@@ -35,7 +35,9 @@ class MonthEndForecast {
 }
 
 /// Ay sonunda kalan, gelirin bu oranının altındaysa "Dikkat".
-const warningRatio = 0.10;
+/// Sağlık skorundaki %20 birikim hedefiyle aynı: ayı gelirinin %20'sinden
+/// azını biriktirerek kapatacaksan dikkat.
+const warningRatio = 0.20;
 
 MonthEndForecast forecastMonthEnd(
   Iterable<Transaction> transactions,

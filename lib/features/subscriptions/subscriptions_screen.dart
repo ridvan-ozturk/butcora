@@ -45,7 +45,8 @@ class SubscriptionsScreen extends ConsumerWidget {
               onAction: () => showSubscriptionForm(context),
             )
           : ListView(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
+              // Sistem gezinme çubuğunun altında kalmasın.
+              padding: EdgeInsets.fromLTRB(16, 8, 16, 96 + MediaQuery.paddingOf(context).bottom),
               children: [
                 _SummaryCard(
                   monthly: monthlySubscriptionTotal(subs),

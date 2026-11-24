@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/logic/health_score.dart';
 import '../../core/logic/month_end_forecast.dart';
+import '../../core/logic/streak.dart';
 import '../../data/calculations.dart';
 import '../../data/providers.dart';
 
@@ -23,6 +24,11 @@ final healthScoreProvider = Provider<HealthScore>((ref) {
     },
     now: DateTime.now(),
   );
+});
+
+/// Kaç gün üst üste kayıt girildi.
+final recordStreakProvider = Provider<int>((ref) {
+  return recordStreak(ref.watch(transactionsProvider), DateTime.now());
 });
 
 /// Ay sonu tahmini (işlemler değişince yeniden hesaplanır).

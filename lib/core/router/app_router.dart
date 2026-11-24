@@ -1,11 +1,14 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../data/providers.dart';
 import '../../features/accounts/accounts_screen.dart';
 import '../../features/budgets/budgets_screen.dart';
 import '../../features/categories/categories_screen.dart';
 import '../../features/goals/goals_screen.dart';
 import '../../features/home/home_screen.dart';
 import '../../features/more/more_screen.dart';
+import '../../features/onboarding/onboarding_screen.dart';
 import '../../features/shell/main_shell.dart';
 import '../../features/settings/settings_screen.dart';
 import '../../features/stats/stats_screen.dart';
@@ -13,9 +16,27 @@ import '../../features/subscriptions/subscriptions_screen.dart';
 import '../../features/transactions/transaction_form_screen.dart';
 import '../../features/transactions/transactions_screen.dart';
 
-final appRouter = GoRouter(
-  initialLocation: '/',
-  routes: [
+/// Uygulama router'ı. İlk açılışta tanıtım bitmeden başka sayfaya gidilmez.
+final routerProvider = Provider<GoRouter>((ref) {
+  final db = ref.read(databaseProvider);
+  return GoRouter(
+    initialLocation: '/',
+    redirect: (context, state) {
+      final done = db.settings.get().onboardingDone;
+      final atOnboarding = state.matchedLocation == '/onboarding';
+      if (!done && !atOnboarding) return '/onboarding';
+      if (done && atOnboarding) return '/';
+      return null;
+    },
+    routes: _routes,
+  );
+});
+
+final _routes = <RouteBase>[
+    GoRoute(
+      path: '/onboarding',
+      builder: (_, _) => const OnboardingScreen(),
+    ),
     StatefulShellRoute.indexedStack(
       builder: (context, state, shell) => MainShell(shell: shell),
       branches: [
@@ -76,5 +97,4 @@ final appRouter = GoRouter(
       builder: (_, state) =>
           TransactionFormScreen(transactionId: state.pathParameters['id']),
     ),
-  ],
-);
+];

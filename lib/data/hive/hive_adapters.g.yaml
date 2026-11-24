@@ -155,7 +155,7 @@ types:
         index: 8
   UserSettings:
     typeId: 10
-    nextIndex: 3
+    nextIndex: 4
     fields:
       hourlyWage:
         index: 0
@@ -163,3 +163,5 @@ types:
         index: 1
       hasSeeded:
         index: 2
+      onboardingDone:
+        index: 3

@@ -21,12 +21,15 @@ class HomeScreen extends ConsumerWidget {
     final total = ref.watch(totalBalanceProvider);
     final summary = ref.watch(currentMonthSummaryProvider);
     final recent = ref.watch(transactionsProvider).take(5).toList();
+    final streak = ref.watch(recordStreakProvider);
 
     return Scaffold(
       appBar: AppBar(title: const Text(AppConstants.appName)),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          _StreakBadge(streak: streak),
+          const SizedBox(height: 12),
           const HealthScoreCard(),
           const SizedBox(height: 12),
           Card(
@@ -121,6 +124,36 @@ class HomeScreen extends ConsumerWidget {
         onPressed: () => context.push('/transaction/new'),
         icon: const Icon(Icons.add_rounded),
         label: const Text('İşlem ekle'),
+      ),
+    );
+  }
+}
+
+/// "🔥 3 gün üst üste kayıt" rozeti.
+class _StreakBadge extends StatelessWidget {
+  const _StreakBadge({required this.streak});
+
+  final int streak;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final active = streak > 0;
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        decoration: BoxDecoration(
+          color: AppColors.accent.withValues(alpha: active ? 0.18 : 0.08),
+          borderRadius: BorderRadius.circular(AppConstants.radius),
+          border: Border.all(color: AppColors.accent.withValues(alpha: 0.5)),
+        ),
+        child: Text(
+          active
+              ? '🔥 $streak gün üst üste kayıt'
+              : '🔥 Bugün bir kayıt gir, seriyi başlat',
+          style: textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w600),
+        ),
       ),
     );
   }

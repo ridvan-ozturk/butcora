@@ -101,6 +101,18 @@ class SettingsNotifier extends Notifier<UserSettings> {
 final settingsProvider =
     NotifierProvider<SettingsNotifier, UserSettings>(SettingsNotifier.new);
 
+/// Veritabanı toplu değişince (demo yükleme, sıfırlama) tüm listeleri
+/// Hive'dan yeniden okut.
+void reloadAllData(WidgetRef ref) {
+  ref.invalidate(accountsProvider);
+  ref.invalidate(categoriesProvider);
+  ref.invalidate(transactionsProvider);
+  ref.invalidate(budgetsProvider);
+  ref.invalidate(subscriptionsProvider);
+  ref.invalidate(goalsProvider);
+  ref.invalidate(settingsProvider);
+}
+
 // ------------------------------------------------------ Türetilmiş değerler
 
 final categoriesByIdProvider = Provider<Map<String, Category>>((ref) {

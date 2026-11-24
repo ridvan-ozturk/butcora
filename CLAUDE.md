@@ -61,8 +61,9 @@ Açık ve koyu tema, köşeler yuvarlak (16), kartlar sade, font "Poppins".
 - Proje yolu: `C:\dev\butcora` (gerçek klasör, junction yok). Tüm komutlar burada çalıştırılır.
   Kullanıcı klasörü yolunda "ı" olduğu için Dart analiz sunucusu ve Gradle orada sorun çıkarıyor.
 - `PUB_CACHE=C:\dev\pub-cache`, `JAVA_HOME=C:\dev\jdk-21`, `ANDROID_HOME=C:\dev\android-sdk` (kullanıcı ortam değişkenleri).
-- Visual Studio C++ henüz kurulu değil: hive_ce_flutter'ın native build hook'u yüzünden
-  `flutter test` ve Windows masaüstü derlemesi çalışmaz. Doğrulama `flutter analyze` + telefonda `flutter run` ile yapılır.
+- Visual Studio Build Tools 2022 (C++) kurulu: `flutter test` çalışır (hive_ce_flutter native hook'u derler).
+  Doğrulama: `flutter analyze` + `flutter test` + telefonda kurulum.
+- GitHub: `origin` = https://github.com/ridvan-ozturk/butcora2 (branch `main`), `gh` yok, düz git kullan.
 - Android: AGP 9.5.2, Gradle 9.6.0, `compileSdk = 37` (androidx.core 1.19 gerektiriyor), core library
   desugaring açık (flutter_local_notifications). NDK 28.2 elle kuruldu. Bunları geri alma.
 
@@ -70,8 +71,16 @@ Açık ve koyu tema, köşeler yuvarlak (16), kartlar sade, font "Poppins".
 - Modeller `lib/data/models/`, Hive adapter'ları `lib/data/hive/hive_adapters.dart` içindeki `@GenerateAdapters`
   ile üretilir. Model değişince: `dart run build_runner build --delete-conflicting-outputs`.
   `hive_adapters.g.yaml` tip ID'lerini sabitler; silme. Yeni alanlar nullable ya da varsayılanlı olmalı.
-- `LocalDatabase` (`lib/data/local_database.dart`) kutuları açar, ilk açılışta `SeedData` yükler
-  (`UserSettings.hasSeeded`). Seed tarihleri `DateTime.now()`'a göre hesaplanır.
+- `LocalDatabase` (`lib/data/local_database.dart`) kutuları açar. Demo verisi açılışta DEĞİL,
+  onboarding bitince `seedDemo()` ile yüklenir (`UserSettings.onboardingDone`, `hasSeeded`).
+  `resetToDemo()` her şeyi silip demo verisini yeniden yükler (tema ve saatlik ücret korunur).
+  Toplu veri değişiminden sonra `reloadAllData(ref)` çağır.
+- Seed (`lib/data/seed/seed_data.dart`) sunum için ayarlı: 24-27'si arasında kurulunca skor ~70,
+  Ay Sonu Tahmini "Dikkat", Giyim bütçesi aşılmış, Spor Salonu kullanılmıyor, hedefler %60/%25, seri 🔥3.
+  Bu ayın işlemleri ayın günlerine sabit; son 3 gün bugüne göre. Değiştirirsen değerleri yeniden kontrol et.
+- Router `routerProvider` (`core/router/app_router.dart`): onboarding bitmeden her yol `/onboarding`'e gider.
+- Logo/ikon/splash: `ButcoraLogo` widget'ından `flutter test tool/generate_logo_test.dart` ile üretilir,
+  ardından `dart run flutter_launcher_icons` ve `dart run flutter_native_splash:create`.
 - Provider'lar `lib/data/providers.dart` içinde: her liste için `RepositoryListNotifier` (save/delete),
   `settingsProvider`, türetilmiş `accountBalancesProvider`, `totalBalanceProvider`, `categoriesByIdProvider`.
 - İkonlar Hive'da string anahtar olarak saklanır (`AppIcons`), renkler `int` (ARGB).

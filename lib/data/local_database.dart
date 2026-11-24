@@ -9,6 +9,7 @@ import 'models/category.dart';
 import 'models/savings_goal.dart';
 import 'models/subscription.dart';
 import 'models/transaction.dart';
+import 'models/user_settings.dart';
 import 'repositories/hive_repository.dart';
 import 'repositories/settings_repository.dart';
 import 'seed/seed_data.dart';
@@ -55,9 +56,53 @@ class LocalDatabase {
       settings: SettingsRepository(await Hive.openBox('settings')),
     );
 
-    await _seedIfNeeded(db);
+    // Onboarding'den önceki sürümlerde demo verisi yüklenmiş kullanıcılar
+    // tanıtımı tekrar görmesin.
+    final settings = db.settings.get();
+    if (settings.hasSeeded && !settings.onboardingDone) {
+      await db.settings.save(settings.copyWith(onboardingDone: true));
+    }
+
+    // Demo verisi artık burada değil, onboarding bitince yüklenir.
     await db.applySubscriptionRenewals(DateTime.now());
     return db;
+  }
+
+  /// Demo verisini yükler (henüz yüklenmediyse). Kullanıcının girdiği
+  /// saatlik ücret korunur.
+  Future<void> seedDemo() async {
+    final settings = this.settings.get();
+    if (settings.hasSeeded) return;
+
+    final seed = SeedData(DateTime.now());
+    await accounts.saveAll(seed.accounts);
+    await categories.saveAll(seed.categories);
+    await transactions.saveAll(seed.transactions);
+    await budgets.saveAll(seed.budgets);
+    await subscriptions.saveAll(seed.subscriptions);
+    await goals.saveAll(seed.goals);
+    await this.settings.save(settings.copyWith(
+      hourlyWage: settings.hourlyWage ?? seed.hourlyWage,
+      hasSeeded: true,
+    ));
+  }
+
+  /// Tüm kayıtları siler ve demo verisini yeniden yükler.
+  /// Tema ve saatlik ücret korunur.
+  Future<void> resetToDemo() async {
+    await accounts.box.clear();
+    await categories.box.clear();
+    await transactions.box.clear();
+    await budgets.box.clear();
+    await subscriptions.box.clear();
+    await goals.box.clear();
+    final settings = this.settings.get();
+    await this.settings.save(UserSettings(
+      hourlyWage: settings.hourlyWage,
+      themeModeIndex: settings.themeModeIndex,
+      onboardingDone: true,
+    ));
+    await seedDemo();
   }
 
   /// Ödeme günü geçen abonelikler için gider işlemi oluşturur ve
@@ -68,21 +113,5 @@ class LocalDatabase {
     await transactions.saveAll(result.transactions);
     await subscriptions.saveAll(result.subscriptions);
     return result.transactions.length;
-  }
-
-  static Future<void> _seedIfNeeded(LocalDatabase db) async {
-    final settings = db.settings.get();
-    if (settings.hasSeeded) return;
-
-    final seed = SeedData(DateTime.now());
-    await db.accounts.saveAll(seed.accounts);
-    await db.categories.saveAll(seed.categories);
-    await db.transactions.saveAll(seed.transactions);
-    await db.budgets.saveAll(seed.budgets);
-    await db.subscriptions.saveAll(seed.subscriptions);
-    await db.goals.saveAll(seed.goals);
-    await db.settings.save(
-      settings.copyWith(hourlyWage: seed.hourlyWage, hasSeeded: true),
-    );
   }
 }
