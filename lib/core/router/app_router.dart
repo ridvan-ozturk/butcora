@@ -6,7 +6,9 @@ import '../../features/categories/categories_screen.dart';
 import '../../features/home/home_screen.dart';
 import '../../features/more/more_screen.dart';
 import '../../features/shell/main_shell.dart';
+import '../../features/settings/settings_screen.dart';
 import '../../features/stats/stats_screen.dart';
+import '../../features/subscriptions/subscriptions_screen.dart';
 import '../../features/transactions/transaction_form_screen.dart';
 import '../../features/transactions/transactions_screen.dart';
 
@@ -51,7 +53,15 @@ final appRouter = GoRouter(
       ],
     ),
 
-    // Alt menünün üstünde tam ekran açılan formlar.
+    // Alt menünün üstünde tam ekran açılan sayfalar (birden çok yerden açılır).
+    GoRoute(
+      path: '/subscriptions',
+      builder: (_, _) => const SubscriptionsScreen(),
+    ),
+    GoRoute(
+      path: '/settings',
+      builder: (_, _) => const SettingsScreen(),
+    ),
     GoRoute(
       path: '/transaction/new',
       builder: (_, _) => const TransactionFormScreen(),

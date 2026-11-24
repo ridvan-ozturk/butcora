@@ -133,7 +133,7 @@ types:
         index: 10
   SavingsGoal:
     typeId: 9
-    nextIndex: 8
+    nextIndex: 9
     fields:
       id:
         index: 0
@@ -151,6 +151,8 @@ types:
         index: 6
       deadline:
         index: 7
+      emoji:
+        index: 8
   UserSettings:
     typeId: 10
     nextIndex: 3

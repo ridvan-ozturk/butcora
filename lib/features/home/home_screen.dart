@@ -8,6 +8,8 @@ import '../../core/widgets/empty_state.dart';
 import '../../data/providers.dart';
 import '../transactions/widgets/transaction_tile.dart';
 import 'home_providers.dart';
+import 'widgets/forecast_card.dart';
+import 'widgets/subscription_radar_card.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -71,6 +73,10 @@ class HomeScreen extends ConsumerWidget {
               ),
             ),
           ),
+          const SizedBox(height: 12),
+          const ForecastCard(),
+          const SizedBox(height: 12),
+          const SubscriptionRadarCard(),
           const SizedBox(height: 24),
           Row(
             children: [

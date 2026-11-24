@@ -236,6 +236,7 @@ class SeedData {
           colorValue: 0xFF0EA5E9,
           createdAt: _daysAgo(60),
           deadline: DateTime(now.year + 1, 7, 1),
+          emoji: '🏖️',
         ),
         SavingsGoal(
           id: 'goal_emergency',
@@ -245,6 +246,7 @@ class SeedData {
           iconKey: 'shield',
           colorValue: 0xFF0F766E,
           createdAt: _daysAgo(90),
+          emoji: '🛟',
         ),
       ];
 }

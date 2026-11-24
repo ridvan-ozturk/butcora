@@ -3,8 +3,10 @@ import 'dart:math';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/constants/app_constants.dart';
+import '../../core/logic/labor_time.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/month_selector.dart';
@@ -74,6 +76,8 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
                   ],
                 ),
                 const SizedBox(height: 16),
+                _LaborCard(month: _month, expense: totals.expense),
+                const SizedBox(height: 16),
                 _CategoryPieCard(entries: byCategory, categories: categories),
                 const SizedBox(height: 16),
                 _SixMonthBarCard(transactions: transactions, endMonth: _month),
@@ -111,6 +115,50 @@ class _TotalTile extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+// ------------------------------------------------------------- Emek saati
+
+class _LaborCard extends ConsumerWidget {
+  const _LaborCard({required this.month, required this.expense});
+
+  final DateTime month;
+  final double expense;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final textTheme = Theme.of(context).textTheme;
+    final wage = ref.watch(settingsProvider).hourlyWage;
+    final isThisMonth = isSameMonth(month, DateTime.now());
+    final period = isThisMonth ? 'Bu ay' : '${formatMonth(month)} ayında';
+    final duration = laborTimeFor(expense, wage);
+
+    return Card(
+      child: ListTile(
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        leading: const CircleAvatar(
+          backgroundColor: Color(0x22F59E0B),
+          child: Text('⏱', style: TextStyle(fontSize: 20)),
+        ),
+        title: Text(
+          wage == null
+              ? 'Emek saatini görmek için saatlik ücretini gir'
+              : duration == null
+                  ? '$period henüz harcama yok'
+                  : '$period harcamaların için ${formatHours(duration)} saat çalıştın',
+          style: textTheme.titleSmall,
+        ),
+        subtitle: wage == null
+            ? null
+            : Text(
+                'Saatlik ücret: ${formatMoney(wage)} · '
+                'yaklaşık ${(duration?.inMinutes ?? 0) ~/ 60 ~/ 9} iş günü',
+              ),
+        trailing: wage == null ? const Icon(Icons.chevron_right_rounded) : null,
+        onTap: wage == null ? () => context.push('/settings') : null,
       ),
     );
   }

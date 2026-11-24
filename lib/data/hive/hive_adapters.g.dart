@@ -445,13 +445,14 @@ class SavingsGoalAdapter extends TypeAdapter<SavingsGoal> {
       colorValue: (fields[5] as num).toInt(),
       createdAt: fields[6] as DateTime,
       deadline: fields[7] as DateTime?,
+      emoji: fields[8] as String?,
     );
   }
 
   @override
   void write(BinaryWriter writer, SavingsGoal obj) {
     writer
-      ..writeByte(8)
+      ..writeByte(9)
       ..writeByte(0)
       ..write(obj.id)
       ..writeByte(1)
@@ -467,7 +468,9 @@ class SavingsGoalAdapter extends TypeAdapter<SavingsGoal> {
       ..writeByte(6)
       ..write(obj.createdAt)
       ..writeByte(7)
-      ..write(obj.deadline);
+      ..write(obj.deadline)
+      ..writeByte(8)
+      ..write(obj.emoji);
   }
 
   @override

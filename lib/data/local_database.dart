@@ -1,5 +1,7 @@
 import 'package:hive_ce_flutter/hive_ce_flutter.dart';
 
+import '../core/logic/subscription_logic.dart';
+import '../core/utils/id.dart';
 import 'hive/hive_registrar.g.dart';
 import 'models/account.dart';
 import 'models/budget.dart';
@@ -54,7 +56,18 @@ class LocalDatabase {
     );
 
     await _seedIfNeeded(db);
+    await db.applySubscriptionRenewals(DateTime.now());
     return db;
+  }
+
+  /// Ödeme günü geçen abonelikler için gider işlemi oluşturur ve
+  /// sonraki ödeme tarihini ileri alır. Oluşan işlem sayısını döner.
+  Future<int> applySubscriptionRenewals(DateTime now) async {
+    final result = processRenewals(subscriptions.getAll(), now, newId: newId);
+    if (result.isEmpty) return 0;
+    await transactions.saveAll(result.transactions);
+    await subscriptions.saveAll(result.subscriptions);
+    return result.transactions.length;
   }
 
   static Future<void> _seedIfNeeded(LocalDatabase db) async {

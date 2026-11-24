@@ -1,21 +1,17 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/logic/month_end_forecast.dart';
+import '../../data/calculations.dart';
 import '../../data/providers.dart';
 
 typedef MonthSummary = ({double income, double expense});
 
 /// Bu ayın toplam geliri ve gideri.
 final currentMonthSummaryProvider = Provider<MonthSummary>((ref) {
-  final now = DateTime.now();
-  var income = 0.0;
-  var expense = 0.0;
-  for (final t in ref.watch(transactionsProvider)) {
-    if (t.date.year != now.year || t.date.month != now.month) continue;
-    if (t.isExpense) {
-      expense += t.amount;
-    } else {
-      income += t.amount;
-    }
-  }
-  return (income: income, expense: expense);
+  return monthTotals(ref.watch(transactionsProvider), DateTime.now());
+});
+
+/// Ay sonu tahmini (işlemler değişince yeniden hesaplanır).
+final monthEndForecastProvider = Provider<MonthEndForecast>((ref) {
+  return forecastMonthEnd(ref.watch(transactionsProvider), DateTime.now());
 });

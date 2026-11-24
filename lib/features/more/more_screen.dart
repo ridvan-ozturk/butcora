@@ -44,6 +44,26 @@ class MoreScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 16),
           Card(
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              children: [
+                _MenuTile(
+                  icon: Icons.radar_rounded,
+                  title: 'Abonelik Radarı',
+                  subtitle: 'Yenilemeler ve kullanılmayan abonelikler',
+                  onTap: () => context.push('/subscriptions'),
+                ),
+                _MenuTile(
+                  icon: Icons.settings_rounded,
+                  title: 'Ayarlar',
+                  subtitle: 'Saatlik ücret (Emek Saati) ve bildirimler',
+                  onTap: () => context.push('/settings'),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          Card(
             child: Padding(
               padding: const EdgeInsets.all(16),
               child: Column(

@@ -23,6 +23,14 @@ extension MoodLabel on Mood {
         Mood.stressed => 'Stresli',
       };
 
+  /// İçgörü cümleleri için: "Stresliyken ortalama %40 daha fazla..."
+  String get whileLabel => switch (this) {
+        Mood.happy => 'Mutluyken',
+        Mood.neutral => 'Nötrken',
+        Mood.sad => 'Üzgünken',
+        Mood.stressed => 'Stresliyken',
+      };
+
   String get emoji => switch (this) {
         Mood.happy => '😊',
         Mood.neutral => '😐',

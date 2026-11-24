@@ -33,4 +33,35 @@ class Subscription {
   /// Aylık maliyet (yıllık abonelikler 12'ye bölünür).
   double get monthlyCost =>
       billingCycle == BillingCycle.yearly ? amount / 12 : amount;
+
+  /// Yıllık maliyet.
+  double get yearlyCost =>
+      billingCycle == BillingCycle.yearly ? amount : amount * 12;
+
+  Subscription copyWith({
+    String? name,
+    double? amount,
+    BillingCycle? billingCycle,
+    DateTime? nextPaymentDate,
+    String? categoryId,
+    String? accountId,
+    String? iconKey,
+    int? colorValue,
+    DateTime? lastUsedConfirmedAt,
+    bool? isActive,
+  }) {
+    return Subscription(
+      id: id,
+      name: name ?? this.name,
+      amount: amount ?? this.amount,
+      billingCycle: billingCycle ?? this.billingCycle,
+      nextPaymentDate: nextPaymentDate ?? this.nextPaymentDate,
+      categoryId: categoryId ?? this.categoryId,
+      accountId: accountId ?? this.accountId,
+      iconKey: iconKey ?? this.iconKey,
+      colorValue: colorValue ?? this.colorValue,
+      lastUsedConfirmedAt: lastUsedConfirmedAt ?? this.lastUsedConfirmedAt,
+      isActive: isActive ?? this.isActive,
+    );
+  }
 }

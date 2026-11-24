@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/constants/app_constants.dart';
 import '../../core/constants/app_icons.dart';
+import '../../core/logic/labor_time.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/id.dart';
 import '../../data/models/category.dart';
@@ -202,6 +203,8 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
                     child: TextField(
                       controller: _amountController,
                       autofocus: _editing == null,
+                      // Emek saati satırı canlı güncellensin.
+                      onChanged: (_) => setState(() {}),
                       keyboardType:
                           const TextInputType.numberWithOptions(decimal: true),
                       inputFormatters: [
@@ -222,6 +225,7 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
               ),
             ],
           ),
+          if (isExpense) _LaborTimeHint(amountText: _amountController.text),
           const Divider(),
           const SizedBox(height: 12),
 
@@ -303,6 +307,40 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
             label: const Text('Kaydet'),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// "⏱ = 3 sa 20 dk çalışma". Ücret girilmemişse ayarlara yönlendirir.
+class _LaborTimeHint extends ConsumerWidget {
+  const _LaborTimeHint({required this.amountText});
+
+  final String amountText;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final wage = ref.watch(settingsProvider).hourlyWage;
+    final style = Theme.of(context).textTheme.bodyMedium?.copyWith(
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
+        );
+
+    if (wage == null) {
+      return Center(
+        child: TextButton(
+          onPressed: () => context.push('/settings'),
+          child: const Text('⏱ Emek saatini görmek için saatlik ücretini gir'),
+        ),
+      );
+    }
+    final duration = laborTimeFor(parseAmount(amountText) ?? 0, wage);
+    if (duration == null) return const SizedBox(height: 8);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Text(
+        '⏱ = ${formatLaborTime(duration)} çalışma',
+        textAlign: TextAlign.center,
+        style: style,
       ),
     );
   }
