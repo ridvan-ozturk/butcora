@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../core/constants/app_constants.dart';
@@ -83,6 +84,43 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       subject: 'BUTCORA işlemleri',
       text: 'BUTCORA işlem dökümü (${transactions.length} işlem)',
     ));
+  }
+
+  Future<void> _clearAll() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        icon: const Icon(Icons.warning_amber_rounded, color: AppColors.expense),
+        title: const Text(
+          'Tüm veriler silinsin mi?',
+          style: TextStyle(color: AppColors.expense),
+        ),
+        content: const Text(
+          'Tüm işlemlerin, bütçelerin, aboneliklerin ve hedeflerin kalıcı olarak '
+          'silinecek. Bu işlem geri alınamaz.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Vazgeç'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: AppColors.expense),
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Hepsini sil'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    setState(() => _busy = true);
+    await ref.read(databaseProvider).clearAllData();
+    if (!mounted) return;
+    // Listeler boşalınca remindersProvider boş liste üretir ve
+    // planlanmış tüm bildirimler iptal edilir.
+    reloadAllData(ref);
+    setState(() => _busy = false);
+    _snack('Tüm veriler silindi. Temiz bir sayfayla başlıyorsun.');
   }
 
   Future<void> _resetToDemo() async {
@@ -267,10 +305,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 ListTile(
                   leading: const Icon(Icons.restart_alt_rounded, color: AppColors.expense),
                   title: const Text(
-                    'Verileri sıfırla ve demo verisini yükle',
+                    'Örnek verileri yükle',
                     style: TextStyle(color: AppColors.expense),
                   ),
-                  subtitle: const Text('Tema ve saatlik ücret korunur.'),
+                  subtitle: const Text(
+                    'Mevcut verilerin silinir, demo verisi bugüne göre yeniden kurulur.',
+                  ),
                   trailing: _busy
                       ? const SizedBox.square(
                           dimension: 20,
@@ -279,7 +319,26 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       : null,
                   onTap: _busy ? null : _resetToDemo,
                 ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.delete_forever_rounded, color: AppColors.expense),
+                  title: const Text(
+                    'Tüm verileri sil (boş başla)',
+                    style: TextStyle(color: AppColors.expense),
+                  ),
+                  subtitle: const Text('Kategoriler ve tek bir "Nakit" hesabı kalır.'),
+                  onTap: _busy ? null : _clearAll,
+                ),
               ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.info_outline_rounded),
+              title: const Text('Hakkında'),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () => context.push('/about'),
             ),
           ),
           const SizedBox(height: 24),

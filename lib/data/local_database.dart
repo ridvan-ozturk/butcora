@@ -5,6 +5,7 @@ import '../core/utils/id.dart';
 import 'hive/hive_registrar.g.dart';
 import 'models/account.dart';
 import 'models/budget.dart';
+import 'models/enums.dart';
 import 'models/category.dart';
 import 'models/savings_goal.dart';
 import 'models/subscription.dart';
@@ -111,6 +112,35 @@ class LocalDatabase {
       shakeToHide: settings.shakeToHide,
     ));
     await seedDemo();
+  }
+
+  /// Tüm kullanıcı verisini siler ve boş ama kullanılabilir bir başlangıç
+  /// kurar: varsayılan kategoriler + tek "Nakit" hesabı (bakiye 0).
+  /// Tema, saatlik ücret, pişmanlık eşiği, Salla-Gizle ve onboarding korunur.
+  /// hasSeeded true kalır ki demo verisi kendiliğinden yüklenmesin.
+  /// Planlanmış bildirimler, liste provider'ları yenilenince
+  /// remindersProvider boş liste ürettiği için iptal edilir (reloadAllData).
+  Future<void> clearAllData() async {
+    await transactions.box.clear();
+    await budgets.box.clear();
+    await subscriptions.box.clear();
+    await goals.box.clear();
+    await wishes.box.clear();
+    await accounts.box.clear();
+    await categories.box.clear();
+
+    await categories.saveAll(SeedData(DateTime.now()).categories);
+    await accounts.save(const Account(
+      id: 'acc_cash',
+      name: 'Nakit',
+      type: AccountType.cash,
+      initialBalance: 0,
+      iconKey: 'wallet',
+      colorValue: 0xFFF59E0B,
+    ));
+
+    final settings = this.settings.get();
+    await this.settings.save(settings.copyWith(onboardingDone: true, hasSeeded: true));
   }
 
   /// Ödeme günü geçen abonelikler için gider işlemi oluşturur ve

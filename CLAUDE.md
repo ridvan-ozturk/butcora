@@ -113,4 +113,8 @@ Açık ve koyu tema, köşeler yuvarlak (16), kartlar sade, font "Poppins".
 - Demo verisinde duygu anlatısı STRES üzerine kurulu (sunum notu buna dayanır): içgörü "Stresliyken … %48 daha
   fazla", pişmanlık "Stresliyken … %60'ından". Seed'deki duygu/pişmanlık etiketlerini değiştirirsen
   docs/SUNUM.md 7. adımı ve README örneklerini yeniden kontrol et.
+- Ayarlar: "Örnek verileri yükle" = `resetToDemo()`; "Tüm verileri sil" = `clearAllData()` (varsayılan
+  kategoriler + tek "Nakit" hesabı kalır, ayarlar korunur, `hasSeeded` true kalır ki demo geri gelmesin).
+  Bildirimler ayrıca iptal edilmez: `reloadAllData` sonrası `remindersProvider` boş liste -> `scheduleAll`.
+- Hakkında: `features/about/about_screen.dart`, `/about`; sürüm `package_info_plus` ile pubspec'ten.
 
