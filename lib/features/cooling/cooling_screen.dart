@@ -11,6 +11,7 @@ import '../../core/logic/labor_time.dart';
 import '../../core/logic/savings_logic.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/id.dart';
+import '../../data/models/category.dart';
 import '../../data/models/enums.dart';
 import '../../data/models/wish_item.dart';
 import '../../data/providers.dart';
@@ -483,6 +484,11 @@ class _WishFormState extends ConsumerState<_WishForm> {
   String? _categoryId;
   int _hours = 48;
 
+  /// Varsayılan: abonelik dışındaki ilk gider kategorisi (yoksa ilki).
+  String? _defaultCategoryId(Iterable<Category> categories) =>
+      categories.where((c) => c.iconKey != 'subscriptions').firstOrNull?.id ??
+      categories.firstOrNull?.id;
+
   @override
   void dispose() {
     _name.dispose();
@@ -494,7 +500,7 @@ class _WishFormState extends ConsumerState<_WishForm> {
     final name = _name.text.trim();
     final amount = parseAmount(_amount.text);
     final categories = ref.read(categoriesProvider).where((c) => c.type == TransactionType.expense);
-    final categoryId = _categoryId ?? categories.firstOrNull?.id;
+    final categoryId = _categoryId ?? _defaultCategoryId(categories);
     if (name.isEmpty || amount == null || amount <= 0 || categoryId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('İsim ve geçerli bir tutar girin.')),
@@ -552,7 +558,7 @@ class _WishFormState extends ConsumerState<_WishForm> {
                   ChoiceChip(
                     avatar: Icon(AppIcons.of(c.iconKey), size: 18, color: Color(c.colorValue)),
                     label: Text(c.name),
-                    selected: (_categoryId ?? categories.first.id) == c.id,
+                    selected: (_categoryId ?? _defaultCategoryId(categories)) == c.id,
                     onSelected: (_) => setState(() => _categoryId = c.id),
                   ),
               ],

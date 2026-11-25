@@ -34,7 +34,8 @@ class HomeScreen extends ConsumerWidget {
         actions: const [PrivacyToggleButton(), SizedBox(width: 4)],
       ),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        // Alttaki boşluk "İşlem ekle" düğmesi son kartı örtmesin diye.
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 88),
         children: [
           _StreakBadge(streak: streak),
           const SizedBox(height: 12),
