@@ -57,7 +57,7 @@ class _FutureScreenState extends ConsumerState<FutureScreen> {
           Text(
             'Son 90 günün ortalamasıyla aylık ${formatMoney(p.averages.income)} gelir, '
             '${formatMoney(p.averages.expense)} gider. Bu gidişle her ay '
-            '${p.isSaving ? '${formatMoney(p.monthlySaving)} biriktiriyorsun' : '${formatMoney(-p.monthlySaving)} eksiye düşüyorsun'}.',
+            '${p.isSaving ? '${formatMoney(p.monthlySaving)} biriktiriyorsun' : p.monthlySaving == 0 ? 'birikimin değişmiyor' : '${formatMoney(-p.monthlySaving)} eksiye düşüyorsun'}.',
             style: textTheme.bodyMedium,
           ),
           if (widget.extraMonthlySaving > 0) ...[
