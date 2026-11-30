@@ -58,7 +58,7 @@ Açık ve koyu tema, köşeler yuvarlak (16), kartlar sade, font "Poppins".
 - İlk açılışta örnek veri (seed) yükle ki demo boş görünmesin.
 
 ## ORTAM NOTU (Windows)
-- Proje yolu: `C:\dev\butcora` (gerçek klasör, junction yok). Tüm komutlar burada çalıştırılır.
+- Proje yolu: `C:\dev\butcora_git` (gerçek klasör, junction yok). Tüm komutlar burada çalıştırılır.
   Kullanıcı klasörü yolunda "ı" olduğu için Dart analiz sunucusu ve Gradle orada sorun çıkarıyor.
 - `PUB_CACHE=C:\dev\pub-cache`, `JAVA_HOME=C:\dev\jdk-21`, `ANDROID_HOME=C:\dev\android-sdk` (kullanıcı ortam değişkenleri).
 - Visual Studio Build Tools 2022 (C++) kurulu: `flutter test` çalışır (hive_ce_flutter native hook'u derler).
