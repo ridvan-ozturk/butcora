@@ -185,8 +185,8 @@ ay sonu net      = bu ayın geliri − tahmini gider
 Gereksinimler: Flutter (stable), Android SDK. Uygulama internet gerektirmez.
 
 ```bash
-git clone https://github.com/ridvan-ozturk/butcora2.git
-cd butcora2
+git clone https://github.com/ridvan-ozturk/butcora.git
+cd butcora
 flutter pub get
 dart run build_runner build --delete-conflicting-outputs   # Hive adapter'ları (repoda hazır, model değişince gerekli)
 flutter run

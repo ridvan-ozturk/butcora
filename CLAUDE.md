@@ -63,7 +63,8 @@ Açık ve koyu tema, köşeler yuvarlak (16), kartlar sade, font "Poppins".
 - `PUB_CACHE=C:\dev\pub-cache`, `JAVA_HOME=C:\dev\jdk-21`, `ANDROID_HOME=C:\dev\android-sdk` (kullanıcı ortam değişkenleri).
 - Visual Studio Build Tools 2022 (C++) kurulu: `flutter test` çalışır (hive_ce_flutter native hook'u derler).
   Doğrulama: `flutter analyze` + `flutter test` + telefonda kurulum.
-- GitHub: `origin` = https://github.com/ridvan-ozturk/butcora2 (branch `main`), `gh` yok, düz git kullan.
+- GitHub: `origin` = https://github.com/ridvan-ozturk/butcora (branch `main`), `gh` yok, düz git kullan.
+- Commit mesajlarına Co-Authored-By veya Claude satırı ekleme.
 - Android: AGP 9.5.2, Gradle 9.6.0, `compileSdk = 37` (androidx.core 1.19 gerektiriyor), core library
   desugaring açık (flutter_local_notifications). NDK 28.2 elle kuruldu. Bunları geri alma.
 
