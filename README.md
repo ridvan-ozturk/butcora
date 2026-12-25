@@ -206,7 +206,7 @@ flutter build apk --release
 flutter test
 ```
 
-**Sonuç: 135 test, hepsi geçiyor** (`+135: All tests passed!`)
+Test paketinde 19 dosyaya yayılmış 136 test var. Windows’ta Hive CE Flutter yerel bileşenlerini derlemek için bir C derleyicisi gerekir.
 
 | Dosya | Kapsam | Test |
 |---|---|---:|
@@ -227,6 +227,7 @@ flutter test
 | `test/logic/shake_detector_test.dart` | eşik altı, tek darbe, 3 tepe, pencere, bekleme süresi | 6 |
 | `test/logic/tree_logic_test.dart` | evre sınırları (40/70), yaprak ve çiçek, meyveler, açıklama | 5 |
 | `test/logic/future_projection_test.dart` | 90 gün ortalaması, 1/5/10 yıl, hedef sırası, senaryo (kapatılan abonelik maliyetten düşer), ay sonu | 7 |
+| `test/clear_all_data_test.dart` | verilerin silinmesi, varsayılan hesap ve kategoriler, ayarların korunması, demo verisinin geri gelmemesi | 1 |
 | `test/widget_test.dart` | onboarding → demo verisi → Ana Sayfa akışı | 1 |
 
 ---
