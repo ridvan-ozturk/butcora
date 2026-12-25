@@ -4,55 +4,29 @@
 
 <h1 align="center">BUTCORA</h1>
 
-<p align="center"><b>Sadece ne harcadığını değil, neden harcadığını da gör.</b></p>
-
-<p align="center">
-Türkçe arayüzlü, tamamen çevrimdışı çalışan kişisel bütçe uygulaması · Flutter · Mobil Uygulamalar dersi projesi
-</p>
+Mobil Uygulamalar dersi için Flutter ile Türkçe bir bütçe uygulaması yaptım. Gelir ve giderleri telefonda saklamak için Hive, ekrandaki bilgileri güncel tutmak için Riverpod kullandım. Uygulama internet olmadan çalışıyor.
 
 <p align="center"><a href="https://github.com/ridvan-ozturk/butcora/releases/download/v2.2.0/BUTCORA-2.2.0.apk"><img src="docs/butcora-apk.svg" width="254" alt="BUTCORA APK indir · Android 7.0+ · v2.2.0 · 59,5 MB"></a></p>
 
----
+## İlk açılışta ne göreceksin?
 
-## Paisa'dan Farkımız: Duygusal Finans
+Tanıtımı geçince örnek işlemler yükleniyor. Böylece kendi bilgilerini girmeden grafikleri ve bütçeleri inceleyebilirsin. Hızlı giriş alanına **“kahve 85 dün”** yazmayı dene. Kaydetmeden önce uygulamanın yazdıklarından hangi tutarı, kategoriyi ve tarihi çıkardığını görebilirsin.
 
-[Paisa](https://paisa-tracker.app) gibi uygulamalar harcamayı **kaydeder**. BUTCORA, parayla kurduğun ilişkiyi **anlamana** yardım eder. Bütün özgün özellikler tek bir fikre hizmet ediyor: **Duygusal Finans**. Harcamalarımızı çoğu zaman mantık değil duygu yönetir; BUTCORA bu duyguları görünür kılar, dürtüleri yavaşlatır ve iyi alışkanlıkları ödüllendirir.
+Kendi kayıtlarınla başlamak için Ayarlar’da **Tüm verileri sil (boş başla)** seçeneği var. Bu işlemden sonra kategoriler ve bir Nakit hesabı kalıyor. **Örnek verileri yükle** ise mevcut kayıtları silip örnekleri geri getiriyor. İki seçenek de kayıtları sildiği için saklamak istediğin işlemleri önce CSV olarak dışa aktar.
 
-### 💭 Duyguyu görünür kıl
+## Harcamalara neden duygu ekledim?
 
-| Özellik | Ne yapar? |
-|---|---|
-| 😊 **Duygu Analizi** | Her gidere isteğe bağlı bir duygu (😊😐😢😡) eklenir. Gerçek veriden içgörü çıkar: "Stresliyken nötr olduğun zamanlara göre ortalama %48 daha fazla harcıyorsun." |
-| 😬 **Pişmanlık Testi** | Eşiğin (varsayılan ₺500) üstündeki harcamalardan 3 gün sonra "memnun musun?" diye sorar: 👍 Değdi / 😐 Kararsızım / 👎 Pişmanım. Kategori ve duygu başına pişmanlık oranı: "Giyim harcamalarının %67'sinden pişman oluyorsun", "Stresliyken yaptığın harcamaların %60'ından pişmansın." |
-| ⏱ **Emek Saati** | Harcamayı paraya değil zamana çevirir: tutar yazılırken "⏱ = 3 sa 20 dk çalışma" görünür. |
+[Paisa](https://paisa-tracker.app) gibi bir bütçe uygulamasında harcamaları takip edebiliyorsun. Ben bir de **“Stresliyken ortalama ne kadar harcıyorum?”** sorusuna cevap aradım. Bunun için giderlere isteğe bağlı duygu etiketi ekledim. Uygulama yeterli kayıt olduğunda etiketlere göre ortalamaları karşılaştırıyor.
 
-### 🧊 Dürtüyü yavaşlat
+**Pişmanlık Testi** ile de aynı harcamaya birkaç gün sonra nasıl baktığını takip edebiliyorsun. Belirlediğin tutarın üzerindeki bir alışverişten üç gün sonra uygulama o alışverişten memnun kalıp kalmadığını soruyor. Sabit giderleri bu hesaba katmadım.
 
-| Özellik | Ne yapar? |
-|---|---|
-| 🧊 **Soğuma Odası** | Canın bir şey çektiğinde hemen almak yerine 24/48/72 saat soğumaya bırak. Buzlu cam kartlarda geri sayım; süre dolunca bildirim: "Hâlâ istiyor musun?" "Aldım" → gider olur, "Vazgeçtim" → "kurtarılan para" olur ve istersen bir kumbara hedefine aktarılır. |
-| 📡 **Abonelik Radarı** | Yıllık abonelik yükü, yenilemeden 1 gün önce bildirim, 30 gündür kullanılmayan aboneliğe 💤 rozeti ve "iptal edersen yılda ₺X tasarruf". |
-| 🧪 **Ya Olsaydı?** | Abonelikleri kapat, kategorileri azalt: aylık/yıllık tasarruf, emek saati, hedeflere kaç gün erken ulaşacağın ve sağlık skorunun değişimi ("69 → 84") canlı görünür. Hiçbir veri değişmez. |
-| 🔭 **Gelecekteki Sen** | Bugünkü alışkanlıklarla 1, 5 ve 10 yıl sonra toplam birikim, aboneliklere ödenecek toplam ve kumbara hedeflerine ulaşma tarihleri. "Ya Olsaydı?" senaryosuyla karşılaştırılabilir. |
-| 📉 **Ay Sonu Tahmini** | Günlük ortalamayla ayı kaç ₺ artıda/ekside kapatacağın: 🟢 Rahatsın / 🟠 Dikkat / 🔴 Eksidesin. |
+## Projede denediğim birkaç şey
 
-### 🌳 İyi alışkanlığı ödüllendir
-
-| Özellik | Ne yapar? |
-|---|---|
-| 🌳 **BUTCORA Ağacı** | Kodla çizilen, rüzgârda salınan ağaç finansal sağlığını yansıtır: skor 0-40 çıplak dallar ve düşen yapraklar, 40-70 yeşil yapraklar, 70+ gür yapraklar ve altın çiçekler. Her kumbara hedefi dalda doldukça büyüyen bir meyve. Dokununca "Ağacın neden böyle?" |
-| 🩺 **Finansal Sağlık Skoru** | Bütçeye uyum, birikim oranı, abonelik yükü ve kayıt düzenliliğinden 0-100 skor, dökümü ve 3 kişisel öneri. |
-| 🐷 **Kumbara** | Emojili hedefler, "Günde ₺X ayırmalısın" hesabı, hedefe ulaşınca konfeti. |
-| 🔥 **Kayıt serisi** | "🔥 3 gün üst üste kayıt" rozeti. |
-| 🎁 **Aylık Özet (Wrapped)** | Instagram hikâyesi gibi 8 kart: toplam, en çok harcanan kategori ve gün (sabit giderler hariç), emek saati, en pahalı duygu, abonelik yükü, skor ve gelecek ay için tavsiye. PNG olarak paylaşılır. |
-
-### ⚡ Günlük kullanımı kolaylaştır
-
-| Özellik | Ne yapar? |
-|---|---|
-| ⚡ **Akıllı Hızlı Giriş** | Ana Sayfa'da tek satır: "kahve 85 dün", "market 450 stresli", "maaş 35000 gelir". Tutar, kategori (ad ve eş anlamlılar: benzin → Ulaşım), tarih (dün, pazartesi, 3 gün önce), duygu ve gelir/gider tamamen çevrimdışı çözülür; kaydetmeden önce önizleme gösterilir. |
-| 📳 **Salla-Gizle** | Telefonu salla, tüm tutarlar ₺••• olsun (hafif titreşim + bulanıklaşma); tekrar salla, geri gelsin. Ana Sayfa'da göz düğmesi de var, Ayarlar'dan kapatılabilir. |
-| 📱 **Ana ekran widget'ı** | Android ana ekranında sağlık skoru ve bugünkü harcama; "+ Ekle" doğrudan işlem ekleme ekranını açar. |
+- **Hızlı giriş.** “Market 450 stresli” ve “maaş 35000 gelir” gibi ifadeleri telefon üzerinde ayıran bir [metin ayrıştırıcı](lib/core/logic/quick_entry_parser.dart) yazdım. Türkçe karakterleri ve farklı tutar yazımlarını test ettim.
+- **Soğuma Odası.** Almayı düşündüğün bir şeyi 24, 48 veya 72 saat bekletebiliyorsun. Süre bitince bildirim geliyor. Almaktan vazgeçtiğin tutarı birikim hedefine aktarabiliyorsun.
+- **BUTCORA Ağacı.** Bütçenin durumunu bir ağaçla göstermeyi denedim. Puan yükseldikçe yapraklar çoğalıyor. Kumbaradaki birikim arttıkça daldaki meyve büyüyor.
+- **Ya Olsaydı?** Bir aboneliği iptal etmenin veya bir kategoride daha az harcamanın bütçeye etkisini hesaplıyorum. Senaryoyu denerken asıl kayıtlar değişmiyor.
+- **Salla-Gizle.** Telefonun hareket sensörünü kullanarak ekrandaki tutarları gizleyip tekrar gösterebileceğin bir özellik ekledim.
 
 ## Ekran Görüntüleri
 
@@ -72,7 +46,12 @@ Türkçe arayüzlü, tamamen çevrimdışı çalışan kişisel bütçe uygulama
 
 Ana ekranda boş bir yere basılı tut → **Widget'lar** → listeden **BUTCORA**'yı bul → 4×2 widget'ı sürükleyip bırak. Widget, uygulama açıldığında ve her kayıttan sonra güncellenir.
 
-## Temel Özellikler
+## Hesaplar ve istatistikler
+
+Nakit, banka ve kredi kartı hesaplarını ayrı takip edebiliyorsun. Kategori başına aylık sınır koyup son altı ayın gelir ve giderlerini grafiklerde karşılaştırabilirsin. Abonelik Radarı yaklaşan ödemeleri hatırlatıyor. Saatlik ücretini girersen bir harcama için kaç saat çalışman gerektiğini de görebiliyorsun. Aylık özeti de görsel olarak paylaşabiliyorsun.
+
+<details>
+<summary>Hesaplar, bütçeler ve diğer ekranlar</summary>
 
 - **Hesaplar:** nakit, banka, kredi kartı; başlangıç bakiyesi ve güncel bakiye
 - **Kategoriler:** ikon ve renk seçimi, gelir/gider ayrımı
@@ -81,6 +60,30 @@ Ana ekranda boş bir yere basılı tut → **Widget'lar** → listeden **BUTCORA
 - **İstatistik:** ay seçici, kategori dağılımı pasta grafiği, son 6 ayın gelir/gider sütun grafiği
 - **Ayarlar:** açık/koyu/sistem tema, saatlik ücret, CSV dışa aktarma (Excel uyumlu), demo verisine sıfırlama
 - **Diğer:** 3 sayfalık ilk açılış tanıtımı, kodla üretilmiş ikon ve açılış ekranı, Türkçe tarih ve ₺ biçimi, tamamen çevrimdışı
+
+</details>
+
+## Kodu çalıştırmak istersen
+
+Android için Flutter ve Android SDK gerekiyor. Ben yayımladığım [2.2.0 sürümünü](https://github.com/ridvan-ozturk/butcora/releases/tag/v2.2.0) Flutter 3.50.1 ile derledim.
+
+```bash
+git clone https://github.com/ridvan-ozturk/butcora.git
+cd butcora
+flutter pub get
+flutter run
+```
+
+Hive için üretilen dosyalar depoda var. Modelleri değiştirirsen `dart run build_runner build --delete-conflicting-outputs` ile yeniden oluşturabilirsin.
+
+APK oluşturmak için `flutter build apk --release` komutunu kullanabilirsin. Depodaki varsayılan ayar test anahtarını kullanıyor. GitHub’daki APK’yı ayrı bir yayın anahtarıyla imzaladım.
+
+## Kodu nasıl düzenledim?
+
+Hesaplamaları ekran kodundan ayırıp [lib/core/logic](lib/core/logic/) klasörüne koydum. Örneğin [ay sonu tahmini](lib/core/logic/month_end_forecast.dart) için bugüne kadarki günlük harcama ortalamasını ayın kalan günlerine uyguluyorum. Böylece hesabı kontrol etmek için uygulamayı açmam gerekmiyor.
+
+<details>
+<summary>Kullandığım paketler, klasörler ve veri akışı</summary>
 
 ## Teknolojiler
 
@@ -144,6 +147,11 @@ flowchart LR
 
 Bir işlem kaydedildiğinde liste provider'ı Hive'a yazar ve state'i yeniler. Ona bağlı bakiye, sağlık skoru, ay sonu tahmini ve kayıt serisi provider'ları kendiliğinden yeniden hesaplanır, ekranlar güncellenir. Hesaplamalar `core/logic` altındaki saf fonksiyonlardadır; widget'larda hesap yapılmaz.
 
+</details>
+
+<details>
+<summary>Puanı, tahminleri ve birikim hedeflerini nasıl hesapladım?</summary>
+
 ## Hesaplama Formülleri
 
 ### Finansal Sağlık Skoru (0-100)
@@ -169,7 +177,7 @@ ay sonu net      = bu ayın geliri − tahmini gider
 - `net < gelirin %20'si` → 🟠 "Dikkat"
 - aksi halde → 🟢 "Rahatsın"
 
-### Diğerleri
+### Diğer hesaplamalar
 
 - **Emek Saati:** `dakika = tutar / saatlik ücret × 60` (ücret 0 veya boşsa gösterilmez)
 - **Duygu içgörüsü:** Son 90 gün. Taban "Nötr" ortalamasıdır (en az 2 işlem); yoksa etiketsiz + nötr giderlerin ortalaması. En yüksek ortalamalı duygu (en az 2 işlem) `ortalama / taban − 1` ile karşılaştırılır; %10'dan küçük fark "belirgin değil" sayılır. En az 4 etiketli işlem gerekir.
@@ -182,33 +190,20 @@ ay sonu net      = bu ayın geliri − tahmini gider
 - **Salla-Gizle:** Yerçekimsiz ivme > 14 m/s² olan en az 3 tepe, 0,9 sn içinde (tepeler arası ≥ 80 ms), sonrasında 1,5 sn bekleme.
 - **Abonelik yenileme:** Ödeme günü geçmiş her dönem için gider işlemi oluşur, tarih 1 ay (yıllıkta 12 ay) ileri alınır; 31 Ocak → 28 Şubat gibi ay sonu korunur.
 
-## Kurulum
-
-Gereksinimler: Flutter (stable), Android SDK. Uygulama internet gerektirmez.
-
-```bash
-git clone https://github.com/ridvan-ozturk/butcora.git
-cd butcora
-flutter pub get
-dart run build_runner build --delete-conflicting-outputs   # Hive adapter'ları (repoda hazır, model değişince gerekli)
-flutter run
-```
-
-Release APK:
-
-```bash
-flutter build apk --release
-```
-
-İlk açılışta 3 sayfalık tanıtım gelir; "Atla" veya "Başla" sonrası demo verisi yüklenir. Ayarlar > "Verileri sıfırla" ile demo verisi bugüne göre yeniden kurulur.
+</details>
 
 ## Testler
+
+Ayın son gününde tahminin ne olacağı, 31 Ocak’ta başlayan bir aboneliğin Şubat’ta hangi gün yenileneceği ve “1.250,50” gibi tutarların nasıl okunacağı için testler yazdım.
 
 ```bash
 flutter test
 ```
 
 Test paketinde 19 dosyaya yayılmış 136 test var. Windows’ta Hive CE Flutter yerel bileşenlerini derlemek için bir C derleyicisi gerekir.
+
+<details>
+<summary>Test dosyaları ve kontrol ettiğim durumlar</summary>
 
 | Dosya | Kapsam | Test |
 |---|---|---:|
@@ -232,6 +227,6 @@ Test paketinde 19 dosyaya yayılmış 136 test var. Windows’ta Hive CE Flutter
 | `test/clear_all_data_test.dart` | verilerin silinmesi, varsayılan hesap ve kategoriler, ayarların korunması, demo verisinin geri gelmemesi | 1 |
 | `test/widget_test.dart` | onboarding → demo verisi → Ana Sayfa akışı | 1 |
 
----
+</details>
 
-Mobil Uygulamalar dersi projesi · 2026
+Mobil Uygulamalar dersi · 2026
