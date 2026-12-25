@@ -10,6 +10,8 @@
 Türkçe arayüzlü, tamamen çevrimdışı çalışan kişisel bütçe uygulaması · Flutter · Mobil Uygulamalar dersi projesi
 </p>
 
+<p align="center"><a href="https://github.com/ridvan-ozturk/butcora/releases/download/v2.2.0/BUTCORA-2.2.0.apk"><img src="docs/butcora-apk.svg" width="254" alt="BUTCORA APK indir · Android 7.0+ · v2.2.0 · 59,5 MB"></a></p>
+
 ---
 
 ## Paisa'dan Farkımız: Duygusal Finans
